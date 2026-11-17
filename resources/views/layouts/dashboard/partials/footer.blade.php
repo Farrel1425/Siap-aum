@@ -1,6 +1,6 @@
 <footer id="footer" class="sa-dashboard-footer">
     <div class="sa-dashboard-footer__brand">
-        <img src="{{ asset('assets/images/siap-aum/siap-aum-mark.svg') }}" alt="SIAP AUM">
+        <img class="sa-dashboard-footer__logo--tabanan" src="{{ asset('assets/images/logo-tabanan.png') }}" alt="Logo Kabupaten Tabanan">
         <div><strong>SIAP AUM</strong><span>Sistem Informasi Administrasi Perizinan Andal, Unggul, Nyaman, dan Gesit</span></div>
     </div>
     <div class="sa-dashboard-footer__meta">

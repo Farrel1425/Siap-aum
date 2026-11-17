@@ -66,6 +66,20 @@ body:has(.siap-aum-landing) {
     filter: drop-shadow(0 4px 10px rgba(0, 145, 210, .16));
 }
 
+/* Identitas landing hanya memakai lambang Kabupaten Tabanan. */
+.fx-footer .sa-footer__mark.sa-footer__mark--tabanan {
+    border: 1px solid rgba(0, 0, 0, .05);
+    background: #fff;
+    box-shadow: 0 14px 26px -18px rgba(0, 0, 0, .45);
+}
+
+.fx-footer .sa-footer__mark.sa-footer__mark--tabanan img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    filter: none;
+}
+
 .sa-hero--alive {
     --hero-x: 68%;
     --hero-y: 34%;

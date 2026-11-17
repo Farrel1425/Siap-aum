@@ -2,8 +2,8 @@
     <div class="sidebar-header position-relative">
         <div class="sa-dashboard-brand d-flex align-items-center">
             <div class="logo">
-                <a href="{{ route('dashboard') }}">
-                    <img src="{{ asset('assets/images/siap-aum/siap-aum-mark.svg') }}" alt="SIAP AUM">
+                <a class="sa-dashboard-logo--tabanan" href="{{ route('dashboard') }}">
+                    <img src="{{ asset('assets/images/logo-tabanan.png') }}" alt="Logo Kabupaten Tabanan">
                 </a>
             </div>
             <div><strong>SIAP AUM</strong><span>Perizinan Tabanan</span></div>
