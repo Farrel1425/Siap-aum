@@ -1,0 +1,90 @@
+@import url('https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|bricolage-grotesque:500,600,700,800');
+
+@import "fresh";
+
+body.sa-dashboard-body {
+    #main {
+        display: flex !important;
+        flex-direction: column;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    #main #main-content {
+        flex: 1 0 auto;
+        min-width: 0;
+    }
+
+    .fx-user-pill__avatar {
+        box-sizing: border-box;
+        display: grid;
+        place-items: center;
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+        overflow: hidden;
+        border: 2px solid var(--fx-red-100);
+        border-radius: 50%;
+        color: var(--fx-red-700);
+        background: var(--fx-red-50);
+        font-weight: 800;
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        img[hidden],
+        img:not([hidden]) + .fx-user-pill__initial {
+            display: none;
+        }
+    }
+
+    .fx-brand .logo .sa-dashboard-logo--tabanan {
+        width: 44px;
+        height: 44px;
+        border: 0;
+        background: none;
+        box-shadow: none;
+
+        img {
+            width: 40px;
+            height: 40px;
+        }
+    }
+
+    .fx-dash-footer {
+        margin-top: auto;
+        flex-wrap: wrap;
+    }
+
+    .fx-dash-footer .sa-dashboard-footer__brand .sa-dashboard-footer__logo--tabanan {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+    }
+
+    .sa-dashboard-footer__credit {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+
+        img {
+            display: block;
+            width: auto;
+            height: 16px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fx-dash__title,
+    .fx-panel {
+        animation: none;
+    }
+}

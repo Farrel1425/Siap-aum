@@ -2,27 +2,20 @@
 
 
 @section('content')
-    <div class="page-heading">
-        <div class="page-title mb-4">
-            <div class="row align-items-center g-2">
-                <div class="col-12 col-lg-auto gap-0 order-md-1">
-                    <h3 class="d-inline mb-0">Dashboard</h3>
-                </div>
-                <div class="col-12 col-lg-auto order-md-1">
-                    <a class="btn btn-primary d-block w-100 w-lg-auto"
-                       href="{{ route('public.permohonan.create') }}"><i class="isax isax-element-plus"></i> Pengajuan
-                        Baru</a>
-                </div>
-                <div class="col-12 col-lg-auto gap-0 order-md-1">
-                    <a class="btn btn-outline-primary d-block w-100 w-lg-auto fw-bold"
-                       href="#"
-                       target="_blank"><i class="isax isax-document-download"></i> Download
-                        Contoh Berkas</a>
-                </div>
+    <div class="page-heading fx-dash">
+        <div class="fx-dash__title">
+            <div>
+                <span class="fx-kicker">Dashboard Pemohon</span>
+                <h1>Permohonan Saya</h1>
+                <p>Ajukan izin baru dan pantau setiap tahapan permohonan Anda secara langsung.</p>
+            </div>
+            <div class="fx-dash__title-actions">
+                <a class="btn btn-primary fx-btn-pill" href="{{ route('public.permohonan.create') }}"><i class="isax isax-element-plus"></i> Pengajuan Baru</a>
+                <a class="btn btn-outline-primary fx-btn-pill fw-bold" href="#" target="_blank"><i class="isax isax-document-download"></i> Download Contoh Berkas</a>
             </div>
         </div>
         <section class="section">
-            <div class="card">
+            <div class="card fx-table-card fx-public-list">
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-sm"

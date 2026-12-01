@@ -1,6 +1,6 @@
-<div class="sidebar-wrapper active">
+<div class="sidebar-wrapper active fx-sidebar">
     <div class="sidebar-header position-relative">
-        <div class="sa-dashboard-brand d-flex align-items-center">
+        <div class="sa-dashboard-brand fx-brand d-flex align-items-center">
             <div class="logo">
                 <a class="sa-dashboard-logo--tabanan" href="{{ route('dashboard') }}">
                     <img src="{{ asset('assets/images/logo-tabanan.png') }}" alt="Logo Kabupaten Tabanan">
@@ -30,6 +30,7 @@
                         <span>Permohonan</span>
                     </a>
                 </li>
+                <li class="sidebar-title">PENGELOLAAN</li>
                 <li class="sidebar-item has-sub {{ request()->routeIs('admin.master-data.*') ? 'active' : '' }}">
                     <a class="sidebar-link"
                        href="#">
@@ -141,7 +142,7 @@
                 <li class="sidebar-item {{ request()->routeIs('verifikator.verifikasi.*') ? 'active' : '' }}">
                     <a class="sidebar-link"
                        href="{{ route('verifikator.verifikasi.index') }}">
-                        <i class="isax isax-receipt"></i>
+                        <i class="isax isax-shield-tick"></i>
                         <span>Verifikasi</span>
                     </a>
                 </li>
@@ -159,15 +160,25 @@
                         </li>
                     </ul>
                 </li>
-                {{-- <li
-                    class="sidebar-item actives">
-                    <a class="sidebar-link"
-                       href="#">
-                        <i class="isax isax-document-1"></i>
-                        <span>Surat Permohonan</span>
-                    </a>
-                </li> --}}
             @endif
+
+            <li class="sidebar-title">AKUN</li>
+            <li class="sidebar-item {{ request()->routeIs('profile*') ? 'active' : '' }}">
+                <a class="sidebar-link" href="{{ route('profile.index') }}">
+                    <i class="isax isax-user-octagon"></i>
+                    <span>Profil Saya</span>
+                </a>
+            </li>
         </ul>
+
+        <div class="fx-sidebar-help" data-testid="sidebar-logout-card">
+            <span class="fx-sidebar-help__icon"><i class="isax-bold isax-logout"></i></span>
+            <strong>Selesai bekerja?</strong>
+            <p>Keluar dari akun Anda dengan aman setelah selesai.</p>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" data-testid="sidebar-logout-btn">Logout <i class="isax isax-arrow-right-3"></i></button>
+            </form>
+        </div>
     </div>
 </div>

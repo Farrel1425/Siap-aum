@@ -11,7 +11,7 @@
     <link href="{{ asset('assets/images/siap-aum/figma-raw-3.png') }}"
           rel="shortcut icon"
           type="image/x-icon">
-    @vite(['resources/sass/app.scss'])
+    @vite(['resources/sass/app.scss', 'resources/sass/dashboard-theme.scss'])
     <link href="{{ asset('assets/vendors/iconsax/style.css') }}"
           rel="stylesheet">
 

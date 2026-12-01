@@ -2,53 +2,33 @@
 
 
 @section('content')
-    <div class="page-heading">
-        <div class="page-title mb-4">
-            <div class="row">
-                <div class="col-12">
-                    <h3>Dashboard</h3>
-                </div>
+    <div class="page-heading fx-dash">
+        <div class="fx-dash__title">
+            <div>
+                <span class="fx-kicker">Ringkasan Verifikator</span>
+                <h1>Dashboard</h1>
+                <p>Selamat datang, {{ auth()->user()->name ?? 'Verifikator' }}. Tinjau usulan yang masuk dan lanjutkan proses verifikasi.</p>
+            </div>
+            <div class="fx-dash__title-actions">
+                <a class="btn btn-primary fx-btn-pill" href="{{ route('verifikator.verifikasi.index') }}"><i class="isax-bold isax-shield-tick"></i>Mulai Verifikasi</a>
+                <a class="btn fx-btn-dark fx-btn-pill" href="{{ route('verifikator.permohonan.index') }}"><i class="isax-bold isax-receipt"></i>Semua Permohonan</a>
             </div>
         </div>
+        <section class="fx-kpis fx-kpis--2">
+            <article class="fx-kpi fx-kpi--red">
+                <span class="fx-kpi__icon"><i class="isax-bold isax-bag"></i></span>
+                <div><span>Usulan Masuk</span><strong>{{ number_format($total_permohonan) }}</strong><small>Total usulan yang perlu ditangani</small></div>
+            </article>
+            <article class="fx-kpi">
+                <span class="fx-kpi__icon"><i class="isax-bold isax-tick-circle"></i></span>
+                <div><span>Usulan Selesai</span><strong>{{ number_format($permohonan_selesai) }}</strong><small>Usulan yang telah diselesaikan</small></div>
+            </article>
+        </section>
         <section class="section">
             <div class="row">
                 <div class="col-12">
                     <div class="row">
-                        <div class="col-6 col-md-6">
-                            <div class="card">
-                                <div class="card-body px-4 py-4-5">
-                                    <div class="row d-flex align-items-center">
-                                        <div class="col-md-4 col-xxl-5 d-flex justify-content-center">
-                                            <div class="border p-2">
-                                                <i class="isax-bold isax-bag fs-1"></i>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-8 col-xxl-7 d-flex flex-column gap-2">
-                                            <h5 class="font-extrabold mb-0">{{ number_format($total_permohonan) }}</h5>
-                                            <h6 class="text-muted fw-normal">Usulan Masuk</h6>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-6">
-                            <div class="card">
-                                <div class="card-body px-4 py-4-5">
-                                    <div class="row d-flex align-items-center">
-                                        <div class="col-md-4 col-xxl-5 d-flex justify-content-center">
-                                            <div class="border p-2">
-                                                <i class="isax-bold isax-tick-circle fs-1"></i>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-8 col-xxl-7 d-flex flex-column gap-2">
-                                            <h5 class="font-extrabold mb-0">{{ number_format($permohonan_selesai) }}</h5>
-                                            <h6 class="text-muted fw-normal">Usulan Selesai</h6>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card">
+                        <div class="card fx-table-card">
                             <div class="card-header">
                                 <h4 class="card-title
                                              mb-0">Usulan Terbaru</h4>
