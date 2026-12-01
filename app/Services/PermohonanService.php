@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpWord\TemplateProcessor;
 use Illuminate\Http\Client\ConnectionException;
+use Symfony\Component\Process\Process;
 
 class PermohonanService
 {
@@ -272,24 +273,7 @@ class PermohonanService
             $pdfPath = 'izin_terbit/' . $filename_encrypt . '.pdf';
             $pdfPathStorage = $izinTerbitDirectory . DIRECTORY_SEPARATOR . $filename_encrypt . '.pdf';
 
-            // Path to LibreOffice soffice executable
-            if (config('app.os_server') == 'windows') {
-                $sofficePath = '"C:\\Program Files\\LibreOffice\\program\\soffice.exe"';
-            } else {
-                $sofficePath = 'export HOME=/tmp && ' . '/usr/bin/soffice';
-            }
-
-            // Convert the Word document to PDF using LibreOffice
-            $command = $sofficePath . ' --headless --convert-to pdf --outdir ' . escapeshellarg(dirname($pdfPathStorage)) . ' ' . escapeshellarg($tempWordPath);
-
-            exec($command, $output, $returnVar);
-
-            if ($returnVar !== 0 || !File::exists($pdfPathStorage)) {
-                throw new \Exception('Error converting document to PDF: ' . implode("\n", $output));
-            }
-
-            // Clean up temporary files
-            unlink($tempWordPath);
+            $this->convertWordToPdf($tempWordPath, $pdfPathStorage, $temporaryDirectory, $filename_encrypt);
 
             if ($permohonan->lampiran_sk_filepath) {
                 $lampiranPdfPath = storage_path('app/' . $permohonan->lampiran_sk_filepath);
@@ -319,6 +303,43 @@ class PermohonanService
         }
     }
 
+    private function convertWordToPdf(string $wordPath, string $pdfPath, string $tempDirectory, string $fileId): void
+    {
+        $isWindows = config('app.os_server') === 'windows';
+        $soffice = $isWindows
+            ? 'C:\Program Files\LibreOffice\program\soffice.exe'
+            : '/usr/bin/soffice';
+        $profile = $tempDirectory . DIRECTORY_SEPARATOR . $fileId . '-libreoffice';
+        $uriPath = str_replace(['%2F', '%3A'], ['/', ':'], rawurlencode(str_replace('\\', '/', $profile)));
+        $profileUri = ($isWindows ? 'file:///' : 'file://') . $uriPath;
+
+        try {
+            File::makeDirectory($profile, 0700);
+            $conversion = new Process([
+                $soffice,
+                '-env:UserInstallation=' . $profileUri,
+                '--headless',
+                '--convert-to',
+                'pdf',
+                '--outdir',
+                dirname($pdfPath),
+                $wordPath,
+            ], null, $isWindows ? null : [
+                'HOME' => $profile,
+                'XDG_CONFIG_HOME' => $profile . '/config',
+                'XDG_CACHE_HOME' => $profile . '/cache',
+            ]);
+            $conversion->mustRun();
+
+            if (!File::exists($pdfPath)) {
+                throw new \RuntimeException('LibreOffice tidak menghasilkan file PDF izin.');
+            }
+        } finally {
+            File::delete($wordPath);
+            File::deleteDirectory($profile);
+        }
+    }
+
     public function downloadIzinTerbit(Permohonan $permohonan, $user)
     {
         $permohonan->load([
@@ -326,34 +347,38 @@ class PermohonanService
             'alurPermohonan',
         ]);
 
-        $headers = [
-            'Content-Type' => 'application/pdf',
-        ];
-
-        if (!$permohonan->template_surat_filepath) {
+        $filepath = $permohonan->template_surat_filepath;
+        if (!$filepath) {
             throw new ServiceException('Template surat izin terbit belum diupload oleh verifikator');
         }
 
-        if(auth()->user()->role_id == RoleEnum::ADMIN->value) {
-            return response()->download(storage_path('app/' . $permohonan->template_surat_filepath), 'izin_terbit_'.str_replace('/', '-',$permohonan->nomor_registrasi) . '.pdf', $headers);
-        }
-
-        if ($permohonan->user_id == $user->id) {
-            if ($permohonan->is_ttd) {
-                if ($permohonan->kuesioner()->exists()) {
-                    return response()->download(storage_path('app/' . $permohonan->template_surat_filepath), 'izin_terbit_'.str_replace('/', '-',$permohonan->nomor_registrasi) . '.pdf', $headers);
-                } else {
+        if ($user->role_id != RoleEnum::ADMIN->value) {
+            if ($permohonan->user_id == $user->id) {
+                if (!$permohonan->is_ttd) {
+                    throw new ServiceException('Izin belum ditandatangani');
+                }
+                if (!$permohonan->kuesioner()->exists()) {
                     throw new ServiceException('Anda harus mengisi kuesioner terlebih dahulu sebelum dapat mengunduh ijin terbit');
                 }
-            } else {
-                throw new ServiceException('Izin belum ditandatangani');
-            }
-        } else {
-            if (!$permohonan->alurPermohonan->contains('verifikator_id', $user->id)) {
+            } elseif (!$permohonan->alurPermohonan->contains('verifikator_id', $user->id)) {
                 throw new ServiceException('Anda tidak memiliki akses untuk mengunduh ijin terbit');
             }
-            return response()->download(storage_path('app/' . $permohonan->template_surat_filepath), 'izin_terbit_'.str_replace('/', '-',$permohonan->nomor_registrasi) . '.pdf', $headers);
         }
+
+        // Generation keeps the standalone draft alongside the combined signing file.
+        $mergedSuffix = '_merged.pdf';
+        if (!$permohonan->is_ttd && str_ends_with($filepath, $mergedSuffix)) {
+            $filepath = substr($filepath, 0, -strlen($mergedSuffix)) . '.pdf';
+            if (!is_file(storage_path('app/' . $filepath))) {
+                throw new ServiceException('File draf izin tanpa lampiran tidak ditemukan. Silakan generate ulang izin terbit.');
+            }
+        }
+
+        return response()->download(
+            storage_path('app/' . $filepath),
+            'izin_terbit_' . str_replace('/', '-', $permohonan->nomor_registrasi) . '.pdf',
+            ['Content-Type' => 'application/pdf'],
+        );
     }
 
     public function mergePdfs(string $pdfPath1, string $pdfPath2, string $outputPath)
