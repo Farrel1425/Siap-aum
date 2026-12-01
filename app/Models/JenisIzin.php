@@ -12,11 +12,14 @@ use App\Models\FormJenisIzin;
 use App\Models\BerkasJenisIzin;
 use App\Models\KelengkapanJenisIzin;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class JenisIzin extends Model
 {
     use HasFactory;
+
+    public const REKLAME_NAME_PATTERN = '%reklame%';
 
     protected $fillable = [
         'nama',
@@ -34,6 +37,21 @@ class JenisIzin extends Model
                 $model->ulid = (string) Str::ulid();
             }
         });
+    }
+
+    public function isReklame(): bool
+    {
+        return self::isReklameName($this->nama);
+    }
+
+    public static function isReklameName(?string $name): bool
+    {
+        return str_contains(strtolower($name ?? ''), trim(self::REKLAME_NAME_PATTERN, '%'));
+    }
+
+    public function scopeReklame(Builder $query): Builder
+    {
+        return $query->whereRaw('LOWER(nama) LIKE ?', [self::REKLAME_NAME_PATTERN]);
     }
 
     public function kategoriIzin()

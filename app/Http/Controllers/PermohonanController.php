@@ -349,7 +349,7 @@ class PermohonanController extends Controller
             'berkas' => 'required|file|mimes:pdf|max:2048',
         ]);
 
-        if ($permohonan->jenis_izin_id != 9) {
+        if (!$permohonan->isReklame()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Izin ini tidak memerlukan SKPD',

@@ -88,9 +88,16 @@ class Permohonan extends Model
 
     public function scopeReklame($query)
     {
-        return $query->where('jenis_izin_id', 9);
+        return $query->where(function ($query) {
+            $query->whereRaw('LOWER(permohonans.nama_jenis_izin) LIKE ?', [JenisIzin::REKLAME_NAME_PATTERN])
+                ->orWhereHas('reklame');
+        });
     }
 
+    public function isReklame(): bool
+    {
+        return JenisIzin::isReklameName($this->nama_jenis_izin) || $this->reklame !== null;
+    }
 
     public function getStatusNameAttribute()
     {
@@ -116,7 +123,7 @@ class Permohonan extends Model
 
     public function getStatusBadgeAttribute()
     {
-        if ($this->jenis_izin_id == 9) {
+        if ($this->isReklame()) {
             if ($this->reklame?->skpd_filepath && !$this->reklame?->bukti_bayar_filepath && $this->status != StatusPermohonanEnum::SELESAI->value) {
                 return '<span class="badge bg-warning">Menunggu Pembayaran</span>';
             }
@@ -143,7 +150,7 @@ class Permohonan extends Model
 
     public function getStatusBadgeMergeUsulanBaruToVerifikasiAttribute()
     {
-        if ($this->jenis_izin_id == 9) {
+        if ($this->isReklame()) {
             if ($this->reklame?->skpd_filepath && !$this->reklame?->bukti_bayar_filepath && $this->status != StatusPermohonanEnum::SELESAI->value) {
                 return '<span class="badge bg-warning">Menunggu Pembayaran</span>';
             }

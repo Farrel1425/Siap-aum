@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\FormJenisIzin;
+use App\Models\JenisIzin;
 use App\Enums\JenisReklameEnum;
 use App\Helpers\ResponseFormatter;
 use App\Enums\AreaPemasanganReklameEnum;
@@ -26,7 +26,7 @@ class FormReklameRequest extends FormRequest
      */
     public function rules(): array
     {
-        $form_jenis_izin = FormJenisIzin::where('jenis_izin_id', 9)->get();
+        $form_jenis_izin = JenisIzin::reklame()->sole()->formJenisIzin()->get();
         $area_pemasangan = implode(',', array_values(AreaPemasanganReklameEnum::array()));
         $jenis_reklame = implode(',', array_values(JenisReklameEnum::array()));
         $rules = [

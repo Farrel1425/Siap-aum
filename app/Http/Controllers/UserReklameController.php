@@ -6,7 +6,6 @@ use App\Enums\StatusPermohonanEnum;
 use Carbon\Carbon;
 use App\Models\Reklame;
 use Illuminate\Http\Request;
-use App\Models\FormJenisIzin;
 use App\Models\RegistrasiReklame;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -61,7 +60,7 @@ class UserReklameController extends Controller
             'formJenisIzin',
             'berkasJenisIzin',
             'kelengkapanJenisIzin',
-        ])->find(9);
+        ])->reklame()->sole();
 
         DB::beginTransaction();
         try {
@@ -161,6 +160,7 @@ class UserReklameController extends Controller
 
     public function storeRegistrasi(RegistrasiReklameRequest $request)
     {
+        $reklameTypeId = JenisIzin::reklame()->sole()->id;
         $reklame = RegistrasiReklame::create([
             'user_id' => auth()->id(),
             'nama' => $request->nama,
@@ -172,7 +172,7 @@ class UserReklameController extends Controller
         ]);
 
         $reklame->update([
-            'nomor_registrasi' => 'BLL/' . time() . '/' . auth()->id() . '/9/' . $reklame->id,
+            'nomor_registrasi' => 'BLL/' . time() . '/' . auth()->id() . '/' . $reklameTypeId . '/' . $reklame->id,
         ]);
 
         return redirect()->route('public.reklame.create', ['nomor_registrasi' => $reklame->nomor_registrasi])->with('success', 'Data Registrasi Reklame berhasil disimpan');
@@ -188,7 +188,7 @@ class UserReklameController extends Controller
             return redirect()->back()->with('error', 'Nomor Registrasi tidak ditemukan')->withInput();
         }
 
-        $form_jenis_izin = FormJenisIzin::where('jenis_izin_id', 9)
+        $form_jenis_izin = JenisIzin::reklame()->sole()->formJenisIzin()
             ->whereNotIn('kode_isian', ['NAMA_PERUSAHAAN', 'HP/TELP', 'ALAMAT'])
             ->get();
 
@@ -211,7 +211,7 @@ class UserReklameController extends Controller
                 'is_from_sireko' => false,
             ]);
 
-            $jenis_izin = FormJenisIzin::where('jenis_izin_id', 9)
+            $jenis_izin = JenisIzin::reklame()->sole()->formJenisIzin()
                 ->get();
 
             foreach ($jenis_izin as $izin) {
@@ -305,7 +305,7 @@ class UserReklameController extends Controller
             return redirect()->back()->with('error', 'Data Reklame ini bukan milik anda');
         }
 
-        $form_jenis_izin = FormJenisIzin::where('jenis_izin_id', 9)
+        $form_jenis_izin = JenisIzin::reklame()->sole()->formJenisIzin()
             ->whereNotIn('kode_isian', ['NAMA_PERUSAHAAN', 'HP/TELP', 'ALAMAT'])
             ->get();
 
@@ -339,7 +339,7 @@ class UserReklameController extends Controller
                 'image_filepath' => $request->file('image') ? $request->file('image')->store('public/reklame-images') : $reklame->image_filepath,
             ]);
 
-            $jenis_izin = FormJenisIzin::where('jenis_izin_id', 9)
+            $jenis_izin = JenisIzin::reklame()->sole()->formJenisIzin()
                 ->get();
 
             foreach ($jenis_izin as $izin) {

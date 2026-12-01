@@ -24,7 +24,7 @@ class UserPermohonanController extends Controller
 
     public function createPermohonan(Request $request, JenisIzin $jenis_izin)
     {
-        if ($jenis_izin->id == 9) {
+        if ($jenis_izin->isReklame()) {
             return redirect()->route('public.reklame.index');
         } else {
             return view('pages.public.permohonan.submit-form', compact('jenis_izin'));
@@ -89,7 +89,7 @@ class UserPermohonanController extends Controller
             ]);
         }
 
-        if ($permohonan->jenis_izin_id != 9) {
+        if (!$permohonan->isReklame()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Permohonan ini bukan permohonan reklame'
@@ -361,7 +361,7 @@ class UserPermohonanController extends Controller
                 'npwp' => 'required',
             ]);
 
-            if ($permohonan->jenis_izin_id != 9) {
+            if (!$permohonan->isReklame()) {
                 $request->validate([
                     'tempat_lahir' => 'required',
                 ]);

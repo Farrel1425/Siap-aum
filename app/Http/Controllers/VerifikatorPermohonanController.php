@@ -118,7 +118,7 @@ class VerifikatorPermohonanController extends Controller
 
                 } else if ($alur_permohonan->jenis_verifikator == JenisVerifikatorEnum::OPD->value) {
                     // handle reklame harus upload pajak reklame, skpd
-                    if ($permohonan->jenis_izin_id == 9) {
+                    if ($permohonan->isReklame()) {
                         $rules = [
                             'PAJAK_REKLAME' => 'required',
                             'PAJAK_REKLAME_TERBILANG' => 'required',
@@ -146,7 +146,7 @@ class VerifikatorPermohonanController extends Controller
                         }
                     }
                     // all permohonan
-                    if (!$permohonan->surat_rekomendasi_filepath && $permohonan->jenis_izin_id != 9) {
+                    if (!$permohonan->surat_rekomendasi_filepath && !$permohonan->isReklame()) {
                         return redirect()->back()->with('error', 'Mohon unggah Lampiran Teknis terlebih dahulu sebelum dilanjutkan ke verifikator berikutnya');
                     }
 
@@ -160,7 +160,7 @@ class VerifikatorPermohonanController extends Controller
                     $rules = [];
                     foreach ($permohonan->kelengkapanPermohonan as $kelengkapan_permohonan) {
                         // blacklist reklame form
-                        if ($permohonan->jenis_izin_id == 9 && in_array($kelengkapan_permohonan->kode_isian, [
+                        if ($permohonan->isReklame() && in_array($kelengkapan_permohonan->kode_isian, [
                             'PAJAK_REKLAME',
                             'PAJAK_REKLAME_TERBILANG',
                             'NO_SKPD'
@@ -392,7 +392,7 @@ class VerifikatorPermohonanController extends Controller
             'berkas' => 'required|file|mimes:pdf|max:5000',
         ]);
 
-        if ($permohonan->jenis_izin_id == 9) {
+        if ($permohonan->isReklame()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Izin reklame tidak memerlukan Lampiran Teknis',
@@ -453,7 +453,7 @@ class VerifikatorPermohonanController extends Controller
             ]);
         }
 
-        if($permohonan->jenis_izin_id != 9) {
+        if(!$permohonan->isReklame()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Izin ini tidak memerlukan SKPD',
@@ -508,7 +508,7 @@ class VerifikatorPermohonanController extends Controller
             ]);
         }
 
-        if($permohonan->jenis_izin_id != 9) {
+        if(!$permohonan->isReklame()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Izin ini tidak memerlukan bukti bayar',

@@ -76,7 +76,7 @@
                                                name="npwp"
                                                readonly
                                                value="{{ $permohonan->npwp }}" />
-                @if ($permohonan->jenis_izin_id != 9)
+                @if (!$permohonan->isReklame())
                     <x-dashboard.input-inline-text class="bg-white p-2 mx-1 mb-3 text-xsm"
                                                    class_input="border-0 text-end text-xsm"
                                                    label="Tempat Lahir"
@@ -132,7 +132,7 @@
                                                    placeholder="Masukkan NPWP"
                                                    required
                                                    value="{{ $permohonan->npwp }}" />
-                    @if ($permohonan->jenis_izin_id != 9)
+                    @if (!$permohonan->isReklame())
                         <x-dashboard.input-inline-text class="bg-white p-2 mx-1 mb-3 text-xsm"
                                                        class_input="text-xsm"
                                                        label="Tempat Lahir"

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Models\Reklame;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
-use App\Models\FormJenisIzin;
+use App\Models\JenisIzin;
 use Illuminate\Support\Carbon;
 use App\Models\RegistrasiReklame;
 use App\Helpers\ResponseFormatter;
@@ -67,6 +67,7 @@ class ReklameController extends Controller
     public function initReklame(RegistrasiReklameRequest $request)
     {
         try {
+            $reklameTypeId = JenisIzin::reklame()->sole()->id;
             $reklame = RegistrasiReklame::create([
                 'user_id' => auth()->id(),
                 'nama' => $request->nama,
@@ -78,7 +79,7 @@ class ReklameController extends Controller
             ]);
 
             $reklame->update([
-                'nomor_registrasi' => 'BLL/' . time() . '/' . auth()->id() . '/9/' . $reklame->id,
+                'nomor_registrasi' => 'BLL/' . time() . '/' . auth()->id() . '/' . $reklameTypeId . '/' . $reklame->id,
             ]);
 
             return ResponseFormatter::success(
@@ -111,7 +112,7 @@ class ReklameController extends Controller
                 'is_from_sireko' => true,
             ]);
 
-            $jenis_izin = FormJenisIzin::where('jenis_izin_id', 9)
+            $jenis_izin = JenisIzin::reklame()->sole()->formJenisIzin()
                 ->get();
 
             foreach ($jenis_izin as $izin) {

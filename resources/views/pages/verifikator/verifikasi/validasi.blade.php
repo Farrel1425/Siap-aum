@@ -79,7 +79,7 @@
                                                name="npwp"
                                                readonly
                                                value="{{ $permohonan->npwp }}" />
-                @if ($permohonan->jenis_izin_id != 9)
+                @if (!$permohonan->isReklame())
                     <x-dashboard.input-inline-text class="bg-white p-2 mx-1 mb-3 text-xsm"
                                                    class_input="border-0 text-end text-xsm"
                                                    label="Tempat Lahir"
@@ -255,7 +255,7 @@
                         $alur_permohonan->jenis_verifikator == App\Enums\JenisVerifikatorEnum::OPD->value &&
                             $permohonan->status != App\Enums\StatusPermohonanEnum::SELESAI->value)
                         {{-- HANDLE REKLAME --}}
-                        @if ($permohonan->jenis_izin_id == 9)
+                        @if ($permohonan->isReklame())
                             <x-dashboard.input-inline-file-upload :is_show_badge="false"
                                                                   class="bg-white p-2 mx-1 mb-3 text-xsm"
                                                                   class_input="text-xsm"
@@ -274,7 +274,7 @@
                             @endif
                         @endif
                         {{-- HANDLE ALL PERMOHONAN --}}
-                        @if ($permohonan->jenis_izin_id != 9)
+                        @if (!$permohonan->isReklame())
                             @if (($is_all_berkas_valid && $is_form_valid) || !$is_verifikator_turn)
                                 <x-dashboard.input-inline-file-upload :is_show_badge="false"
                                                                       class="bg-white p-2 mx-1 mb-3 text-xsm"
@@ -294,7 +294,7 @@
                             @endif
                         @endif
                     @else
-                        @if ($permohonan->jenis_izin_id != 9)
+                        @if (!$permohonan->isReklame())
                             <x-dashboard.input-inline-file-upload :is_readonly="true"
                                                                   :is_show_badge="false"
                                                                   class="bg-white p-2 mx-1 mb-3 text-xsm"
@@ -303,7 +303,7 @@
                                                                   label="Lampiran Teknis"
                                                                   name="surat_rekomendasi" />
                         @endif
-                        @if ($permohonan->jenis_izin_id == 9)
+                        @if ($permohonan->isReklame())
                             <x-dashboard.input-inline-file-upload :is_readonly="true"
                                                                   :is_show_badge="false"
                                                                   class="bg-white p-2 mx-1 mb-3 text-xsm"
@@ -368,12 +368,12 @@
                 @if (
                     $alur_permohonan->jenis_verifikator != App\Enums\JenisVerifikatorEnum::FO->value &&
                         ($alur_permohonan->jenis_verifikator != App\Enums\JenisVerifikatorEnum::OPD->value ||
-                            $permohonan->jenis_izin_id == 9))
+                            $permohonan->isReklame()))
                     <h5 class="mt-4">Data Kelengkapan Draft SK</h5>
                     @foreach ($permohonan->kelengkapanPermohonan as $kelengkapan_permohonan)
                         {{-- HANDLE REKLAME --}}
                         @if (
-                            $permohonan->jenis_izin_id == 9 &&
+                            $permohonan->isReklame() &&
                                 $alur_permohonan->jenis_verifikator == App\Enums\JenisVerifikatorEnum::OPD->value &&
                                 $permohonan->status != App\Enums\StatusPermohonanEnum::SELESAI->value &&
                                 $is_all_berkas_valid &&

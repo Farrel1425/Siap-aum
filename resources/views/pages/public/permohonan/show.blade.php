@@ -76,7 +76,7 @@
                                            name="npwp"
                                            readonly
                                            value="{{ $permohonan->npwp }}" />
-            @if ($permohonan->jenis_izin_id != 9)
+            @if (!$permohonan->isReklame())
                 <x-dashboard.input-inline-text class="bg-white p-2 mx-1 mb-3 text-xsm"
                                                class_input="border-0 text-end text-xsm"
                                                label="Tempat Lahir"
@@ -156,7 +156,7 @@
                                                readonly
                                                value="{{ $kelengkapan_permohonan->value ?? '-' }}" />
             @endforeach
-            @if ($permohonan->jenis_izin_id == 9)
+            @if ($permohonan->isReklame())
                 <x-dashboard.input-inline-file-upload :is_readonly="true"
                                                       :is_show_badge="false"
                                                       class="bg-white p-2 mx-1 mb-3 text-xsm"
