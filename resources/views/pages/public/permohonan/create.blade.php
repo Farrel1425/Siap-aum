@@ -36,9 +36,26 @@
     </div>
 @endsection
 
+@push('modals')
+    <div class="modal fade" id="syarat-izin-modal" tabindex="-1" aria-labelledby="syarat-izin-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="syarat-izin-title"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body text-start" id="syarat-izin-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endpush
+
 @push('scripts')
     <script>
-        $('#jenis-ijin-table').DataTable({
+        const jenisIzinTable = $('#jenis-ijin-table').DataTable({
             processing: true,
             serverSide: true,
             ajax: {
@@ -67,32 +84,28 @@
                     orderable: false,
                     searchable: false,
                     className: 'text-center',
-                    render: function(data, type, row, meta) {
+                    render: function(data) {
                         return `
-                            <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#modal${data}"><i class="isax isax-info-circle"></i> Syarat</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#syarat-izin-modal"><i class="isax isax-info-circle"></i> Syarat</button>
                             <a href="{{ route('public.permohonan.create') }}/${data}" class="btn btn-primary btn-sm">
                                 <i class="isax isax-element-plus"></i> Pengajuan Baru
                             </a>
-                            <div class="modal fade" id="modal${data}" tabindex="-1" aria-labelledby="modal${data}Label" aria-hidden="true">
-                              <div class="modal-dialog">
-                                <div class="modal-content">
-                                  <div class="modal-header">
-                                    <h5 class="modal-title" id="modal${data}Label">${row.nama}</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                  </div>
-                                  <div class="modal-body text-start">
-                                    ${row.deskripsi}
-                                  </div>
-                                  <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">Close</button>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
                         `;
                     }
                 }
             ]
+        });
+
+        document.getElementById('syarat-izin-modal').addEventListener('show.bs.modal', function(event) {
+            const row = event.relatedTarget?.closest('tr');
+            const jenisIzin = row ? jenisIzinTable.row(row).data() : null;
+            if (!jenisIzin) {
+                event.preventDefault();
+                return;
+            }
+
+            document.getElementById('syarat-izin-title').textContent = jenisIzin.nama;
+            document.getElementById('syarat-izin-body').innerHTML = jenisIzin.deskripsi ?? '';
         });
     </script>
 @endpush

@@ -59,6 +59,8 @@
         </div>
     </div>
 
+    @stack('modals')
+
     {{-- <script src="{{ asset('assets/js/components/dark.js') }}"></script> --}}
     {{-- perfect scrollbar cdn --}}
     {{-- <script src="{{ asset('assets/js/perfect-scrollbar.min.js') }}"></script> --}}
