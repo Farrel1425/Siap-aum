@@ -3,7 +3,7 @@
         <div class="fx-footer__watermark" aria-hidden="true">SIAPAUM</div>
         <div class="fx-footer__grid">
             <div class="fx-footer__brand">
-                <span class="sa-footer__mark sa-footer__mark--tabanan"><img src="{{ asset('assets/images/logo-tabanan.png') }}" alt="Logo Kabupaten Tabanan" width="58" height="58"></span>
+                <span class="sa-footer__mark sa-footer__mark--tabanan"><img src="{{ asset('assets/images/logo-siapaum.png') }}" alt="Logo SIAP AUM" width="58" height="58"></span>
                 <h2>SIAP AUM</h2>
                 <p>Sistem Informasi Administrasi Perizinan Andal, Unggul, Nyaman, dan Gesit</p>
                 <div class="fx-footer__office">Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu Pemerintah Kabupaten Tabanan</div>

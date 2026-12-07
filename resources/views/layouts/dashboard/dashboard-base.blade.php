@@ -8,7 +8,7 @@
     <meta content="ie=edge"
           http-equiv="X-UA-Compatible">
     <title>SIAP AUM - {{ config('app.name') }}</title>
-    <link href="{{ asset('assets/images/siap-aum/figma-raw-3.png') }}"
+    <link href="{{ asset('assets/images/logo-siapaum.png') }}"
           rel="shortcut icon"
           type="image/x-icon">
     @vite(['resources/sass/app.scss', 'resources/sass/dashboard-theme.scss'])

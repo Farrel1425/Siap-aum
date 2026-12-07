@@ -390,6 +390,7 @@ body:has(.siap-aum-landing) {
 
 .sa-brand { display:flex; align-items:center; gap:7px; flex:0 0 auto; text-decoration:none; }
 .sa-brand img { width:34px; height:38px; object-fit:contain; }
+.sa-brand .sa-brand__siapaum { width:34px; height:34px; }
 .sa-brand span { color:transparent; background:linear-gradient(159deg,#c92817 21%,#fc3823 135%); background-clip:text; -webkit-background-clip:text; font-size:22px; font-weight:600; }
 .sa-navbar__links { display:flex; align-items:center; justify-content:center; gap:22px; flex:1 1 auto; min-width:0; }
 .sa-navbar__links a { position:relative; color:#09090b; text-decoration:none; font-size:16px; font-weight:600; white-space:nowrap; transition:color .25s ease, transform .25s ease; }

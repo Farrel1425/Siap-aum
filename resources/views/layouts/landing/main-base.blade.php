@@ -9,7 +9,7 @@
     <link rel="preload" href="{{ asset('assets/images/siap-aum/figma-raw-2.webp') }}" as="image" type="image/webp" fetchpriority="high">
     @vite(['resources/sass/app.scss', 'resources/sass/landing-modern.scss', 'resources/js/app.js', 'resources/js/landing/landing.js'])
     <link href="{{ asset('assets/vendors/iconsax/style.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/images/siap-aum/figma-raw-3.png') }}" rel="shortcut icon" type="image/png">
+    <link href="{{ asset('assets/images/logo-siapaum.png') }}" rel="shortcut icon" type="image/png">
     @stack('styles')
 </head>
 <body id="app">

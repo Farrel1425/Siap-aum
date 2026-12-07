@@ -6,7 +6,7 @@
         <a class="sa-login-back" href="{{ route('home') }}" aria-label="Kembali ke beranda"><i class="isax isax-arrow-left-2"></i></a>
         <div class="sa-login-visual__wash"></div>
         <div class="sa-login-visual__content">
-            <span class="sa-login-logo sa-login-logo--kabupaten" style="border:1px solid rgba(0,0,0,.05);background:#fff;box-shadow:inset 0 -3px rgba(0,0,0,.04),0 14px 24px rgba(0,0,0,.16)"><img src="{{ asset('assets/images/logo-tabanan.png') }}" alt="Logo Kabupaten Tabanan" style="width:58px;height:58px;object-fit:contain;filter:none"></span>
+            <span class="sa-login-logo sa-login-logo--kabupaten" style="border:1px solid rgba(0,0,0,.05);background:#fff;box-shadow:inset 0 -3px rgba(0,0,0,.04),0 14px 24px rgba(0,0,0,.16)"><img src="{{ asset('assets/images/logo-siapaum.png') }}" alt="Logo SIAP AUM" style="width:58px;height:58px;object-fit:contain;filter:none"></span>
             <h1>Selamat datang<br>di SIAP AUM</h1>
             <p>Sistem Informasi Administrasi Perizinan Andal, Unggul, Nyaman, dan Gesit</p>
         </div>

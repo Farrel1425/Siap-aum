@@ -3,7 +3,7 @@
         <div class="sa-dashboard-brand fx-brand d-flex align-items-center">
             <div class="logo">
                 <a class="sa-dashboard-logo--tabanan" href="{{ route('dashboard') }}">
-                    <img src="{{ asset('assets/images/logo-tabanan.png') }}" alt="Logo Kabupaten Tabanan">
+                    <img src="{{ asset('assets/images/logo-siapaum.png') }}" alt="Logo SIAP AUM">
                 </a>
             </div>
             <div><strong>SIAP AUM</strong><span>Perizinan Tabanan</span></div>

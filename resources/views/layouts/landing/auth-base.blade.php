@@ -12,7 +12,7 @@
     @vite(['resources/sass/app.scss'])
     <link href="{{ asset('assets/vendors/iconsax/style.css') }}"
           rel="stylesheet">
-    <link href="{{ asset('assets/images/siap-aum/figma-raw-3.png') }}"
+    <link href="{{ asset('assets/images/logo-siapaum.png') }}"
           rel="shortcut icon"
           type="image/x-icon">
     @if (config('recaptcha.enabled'))

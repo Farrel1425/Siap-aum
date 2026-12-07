@@ -29,7 +29,7 @@
         <div class="sa-hero__content">
             <div class="sa-government-badge" aria-label="Pemerintah Kabupaten Tabanan">
                 <span class="sa-government-badge__logos">
-                    <img src="{{ asset('assets/images/logo-tabanan.png') }}" alt="Logo Kabupaten Tabanan">
+                    <img src="{{ asset('assets/images/logo-siapaum.png') }}" alt="Logo SIAP AUM">
                 </span>
                 <span>Pemerintah Kabupaten Tabanan</span>
             </div>
@@ -57,7 +57,7 @@
                 <defs><path id="tb-badge-path" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0"/></defs>
                 <text textLength="284" lengthAdjust="spacing"><textPath href="#tb-badge-path">SIAP AUM TABANAN &#8226;</textPath></text>
             </svg>
-            <span class="tb-badge__core" aria-hidden="true"><img src="{{ asset('assets/images/logo-tabanan.png') }}" alt=""></span>
+            <span class="tb-badge__core" aria-hidden="true"><img src="{{ asset('assets/images/logo-siapaum.png') }}" alt=""></span>
             <div class="tb-about__card" aria-hidden="true">
                 <span class="tb-about__card-icon"><i class="isax-bold isax-document-text"></i></span>
                 <div><strong>Izin diterbitkan</strong><small>Ditandatangani elektronik</small></div>
