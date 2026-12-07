@@ -29,7 +29,7 @@
         <div class="sa-hero__content">
             <div class="sa-government-badge" aria-label="Pemerintah Kabupaten Tabanan">
                 <span class="sa-government-badge__logos">
-                    <img src="{{ asset('assets/images/logo-siapaum.png') }}" alt="Logo SIAP AUM">
+                    <img src="{{ asset('assets/images/logo-tabanan.png') }}" alt="Logo SIAP AUM">
                 </span>
                 <span>Pemerintah Kabupaten Tabanan</span>
             </div>
