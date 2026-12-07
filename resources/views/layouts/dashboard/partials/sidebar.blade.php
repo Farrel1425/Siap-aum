@@ -14,7 +14,7 @@
             <li class="sidebar-title">MENU UTAMA</li>
 
             <li
-                class="sidebar-item {{ (request()->routeIs('dashboard*') || auth()->user()->is_public) && !request()->routeIs('profile*') ? 'active' : '' }}">
+                class="sidebar-item {{ (request()->routeIs('dashboard') || auth()->user()->is_public) && !request()->routeIs('profile*') ? 'active' : '' }}">
                 <a class="sidebar-link"
                    href="{{ route('dashboard') }}">
                     <i class="isax isax-element-4"></i>
@@ -22,6 +22,13 @@
                 </a>
             </li>
 
+            @if (auth()->user()->is_admin || auth()->user()->is_chat_operator)
+                <li class="sidebar-item {{ request()->routeIs('dashboard.chat.*') ? 'active' : '' }}">
+                    <a class="sidebar-link" href="{{ route('dashboard.chat.index') }}">
+                        <i class="isax isax-message-text"></i><span>Chat Layanan</span>
+                    </a>
+                </li>
+            @endif
             @if (auth()->user()->is_admin)
                 <li class="sidebar-item {{ request()->routeIs('admin.permohonan.*') ? 'active' : '' }}">
                     <a class="sidebar-link"

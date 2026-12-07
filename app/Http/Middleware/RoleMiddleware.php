@@ -16,7 +16,9 @@ class RoleMiddleware
      */
     public function handle(Request $request, Closure $next, $roles): Response
     {
-        if ($roles == 'admin' && auth()->user()->isAdmin) {
+        if ($roles == 'chat_operator' && (auth()->user()->isAdmin || auth()->user()->isChatOperator)) {
+            return $next($request);
+        } else if ($roles == 'admin' && auth()->user()->isAdmin) {
             return $next($request);
         } else if ($roles == 'public' && auth()->user()->isPublic) {
             return $next($request);

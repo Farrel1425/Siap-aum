@@ -14,6 +14,7 @@ enum RoleEnum: string
     case VERIFIKATOR = '2';
     case AUDITOR = '4';
     case INPUTER = '5';
+    case CHAT_OPERATOR = '6';
 
     public function deskripsi(): string
     {
@@ -23,6 +24,7 @@ enum RoleEnum: string
             self::VERIFIKATOR => 'Verifikator',
             self::AUDITOR => 'Auditor',
             self::INPUTER => 'Inputer',
+            self::CHAT_OPERATOR => 'Chat Operator',
         };
     }
 }

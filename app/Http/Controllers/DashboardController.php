@@ -62,6 +62,8 @@ class DashboardController extends Controller
                 'total_permohonan',
                 'permohonan_selesai'
             ));
+        } else if (auth()->user()->is_chat_operator) {
+            return redirect()->route('dashboard.chat.index');
         } else {
             auth()->logout();
             return redirect()->route('login.index')->with('error', 'Anda tidak memiliki akses, silahkan login kembali');

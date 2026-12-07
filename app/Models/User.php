@@ -83,6 +83,11 @@ class User extends Authenticatable
         return $this->hasRole(RoleEnum::AUDITOR->deskripsi());
     }
 
+    public function getIsChatOperatorAttribute()
+    {
+        return $this->hasRole(RoleEnum::CHAT_OPERATOR->deskripsi());
+    }
+
     public function getRoleBadgeAttribute()
     {
         if ($this->is_admin) {

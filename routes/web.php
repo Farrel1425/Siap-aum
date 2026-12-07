@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Request;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JenisIzinController;
@@ -35,6 +36,15 @@ use App\Http\Controllers\VerifikatorPermohonanController;
 */
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
+
+Route::prefix('chat')->name('chat.')->group(function () {
+    Route::get('/google/redirect', [ChatController::class, 'redirectToGoogle'])->name('google.redirect');
+    Route::get('/google/callback', [ChatController::class, 'handleGoogleCallback'])->name('google.callback');
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::get('/messages', [ChatController::class, 'messages'])->name('messages');
+        Route::post('/messages', [ChatController::class, 'store'])->name('messages.store');
+    });
+});
 
 
 Route::get('/panduan-pengguna', [LandingController::class, 'userGuideIndex'])->name('user-guide');;
@@ -97,6 +107,12 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['is_filled_data_register'])->group(function () {
         // Dashboard
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::middleware(['role:chat_operator'])->prefix('dashboard/chat')->name('dashboard.chat.')->group(function () {
+            Route::get('/', [ChatController::class, 'operatorIndex'])->name('index');
+            Route::get('/{chatSession}/messages', [ChatController::class, 'operatorMessages'])->name('messages');
+            Route::post('/{chatSession}/messages', [ChatController::class, 'operatorReply'])->name('reply');
+        });
         
         // Admin Deploy
         Route::middleware(['role:admin'])->group(function () {

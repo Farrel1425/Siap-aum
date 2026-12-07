@@ -14,6 +14,86 @@ $('.btn-toggle-password').on('click', function () {
     $this.toggleClass('isax-eye-slash isax-eye');
 });
 
+// Landing chat: Google-only identity, with lightweight polling for the first release.
+const chatWidget = document.querySelector('[data-chat-widget]');
+
+if (chatWidget) {
+    const panel = chatWidget.querySelector('[data-chat-panel]');
+    const toggle = chatWidget.querySelector('[data-chat-toggle]');
+    const close = chatWidget.querySelector('[data-chat-close]');
+    const intro = chatWidget.querySelector('[data-chat-intro]');
+    const messages = chatWidget.querySelector('[data-chat-messages]');
+    const form = chatWidget.querySelector('[data-chat-form]');
+    const status = chatWidget.querySelector('[data-chat-status]');
+    const input = form?.querySelector('input[name="message"]');
+    let pollingTimer = null;
+
+    const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (character) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;',
+    }[character]));
+
+    const loadMessages = async () => {
+        try {
+            const response = await fetch('/chat/messages', { headers: { Accept: 'application/json' } });
+            if (!response.ok) return;
+            const data = await response.json();
+            messages.innerHTML = data.length
+                ? data.map((item) => `<div class="sa-chat__message sa-chat__message--${escapeHtml(item.sender_type)}">${escapeHtml(item.message)}</div>`).join('')
+                : '<p class="sa-chat__status">Belum ada pesan. Silakan mulai percakapan.</p>';
+            messages.scrollTop = messages.scrollHeight;
+        } catch (error) {
+            status.textContent = 'Chat sedang tidak tersedia.';
+        }
+    };
+
+    const showAuthenticatedChat = () => {
+        intro.hidden = true;
+        messages.hidden = false;
+        form.hidden = false;
+        loadMessages();
+        if (!pollingTimer) pollingTimer = window.setInterval(loadMessages, 5000);
+    };
+
+    toggle?.addEventListener('click', () => {
+        const isOpen = !panel.hidden;
+        panel.hidden = isOpen;
+        toggle.setAttribute('aria-expanded', String(!isOpen));
+        if (!isOpen && chatWidget.dataset.chatAuthenticated === 'true') showAuthenticatedChat();
+    });
+    close?.addEventListener('click', () => {
+        panel.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+    });
+
+    form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const message = input.value.trim();
+        if (!message) return;
+        input.disabled = true;
+        try {
+            const response = await fetch('/chat/messages', {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+                body: JSON.stringify({ message }),
+            });
+            if (!response.ok) throw new Error('send failed');
+            input.value = '';
+            await loadMessages();
+        } catch (error) {
+            status.textContent = 'Pesan gagal dikirim. Coba lagi.';
+        } finally {
+            input.disabled = false;
+            input.focus();
+        }
+    });
+
+    if (chatWidget.dataset.chatAuthenticated === 'true') showAuthenticatedChat();
+}
+
 function scrollProgress() {
     if (!document.querySelector('.siap-aum-landing')) return;
     const bar = document.createElement('div');

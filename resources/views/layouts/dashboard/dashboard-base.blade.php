@@ -7,6 +7,7 @@
           name="viewport">
     <meta content="ie=edge"
           http-equiv="X-UA-Compatible">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SIAP AUM - {{ config('app.name') }}</title>
     <link href="{{ asset('assets/images/logo-siapaum.png') }}"
           rel="shortcut icon"
