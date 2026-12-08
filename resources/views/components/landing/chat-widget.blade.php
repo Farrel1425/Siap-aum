@@ -1,7 +1,7 @@
 @php($chatAuthenticated = session()->has('chat_session_id'))
 
-<div class="sa-chat" id="chat" style="position:fixed;right:1rem;bottom:1rem;left:auto;top:auto;z-index:2000" data-chat-widget data-chat-authenticated="{{ $chatAuthenticated ? 'true' : 'false' }}">
-    <button class="sa-chat__toggle" type="button" data-chat-toggle aria-controls="chat-panel" aria-expanded="false">
+<div class="sa-chat" id="chat" data-chat-widget data-chat-authenticated="{{ $chatAuthenticated ? 'true' : 'false' }}">
+    <button class="sa-chat__toggle" type="button" data-chat-toggle aria-controls="chat-panel" aria-expanded="false" title="Klik untuk membuka, geser untuk memindahkan chat">
         <span class="sa-chat__toggle-icon" aria-hidden="true">💬</span>
         <span>Tanya layanan</span>
     </button>

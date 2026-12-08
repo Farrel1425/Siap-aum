@@ -27,6 +27,77 @@ if (chatWidget) {
     const status = chatWidget.querySelector('[data-chat-status]');
     const input = form?.querySelector('input[name="message"]');
     let pollingTimer = null;
+    let drag = null;
+    let suppressClick = false;
+    let moved = false;
+    const clamp = (value, min, max) => Math.max(min, Math.min(value, Math.max(min, max)));
+    const viewport = () => {
+        const view = window.visualViewport;
+        return { left: view?.offsetLeft || 0, top: view?.offsetTop || 0,
+            width: view?.width || window.innerWidth, height: view?.height || window.innerHeight };
+    };
+    const bottomLimit = () => {
+        const view = viewport();
+        const nav = document.querySelector('.navbar.fixed-bottom');
+        const rect = nav?.getBoundingClientRect();
+        return rect && rect.width && rect.height && rect.top < view.top + view.height
+            ? Math.min(view.top + view.height - 12, rect.top - 12)
+            : view.top + view.height - 12;
+    };
+    const placeToggle = (x, y) => {
+        const view = viewport();
+        const rect = toggle.getBoundingClientRect();
+        chatWidget.style.setProperty('--chat-left', `${clamp(x, view.left + 12, view.left + view.width - rect.width - 12)}px`);
+        chatWidget.style.setProperty('--chat-top', `${clamp(y, view.top + 12, bottomLimit() - rect.height)}px`);
+        chatWidget.style.setProperty('--chat-right', 'auto');
+        chatWidget.style.setProperty('--chat-bottom', 'auto');
+    };
+    const placePanel = () => {
+        if (panel.hidden) return;
+        const view = viewport();
+        const rect = toggle.getBoundingClientRect();
+        panel.style.setProperty('--chat-panel-height', `${Math.max(80, bottomLimit() - view.top - 12)}px`);
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
+        panel.style.left = `${clamp(rect.right - panel.offsetWidth, view.left + 12, view.left + view.width - panel.offsetWidth - 12)}px`;
+        panel.style.top = `${clamp(rect.top - panel.offsetHeight - 12, view.top + 12, bottomLimit() - panel.offsetHeight)}px`;
+    };
+    toggle.addEventListener('pointerdown', (event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        suppressClick = false;
+        const rect = toggle.getBoundingClientRect();
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, active: false };
+        toggle.setPointerCapture(event.pointerId);
+    });
+    toggle.addEventListener('pointermove', (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (!drag.active && Math.hypot(dx, dy) < 8) return;
+        drag.active = true;
+        moved = true;
+        suppressClick = true;
+        chatWidget.classList.add('is-dragging');
+        placeToggle(drag.left + dx, drag.top + dy);
+        placePanel();
+    });
+    const endDrag = () => {
+        drag = null;
+        chatWidget.classList.remove('is-dragging');
+    };
+    toggle.addEventListener('pointerup', endDrag);
+    toggle.addEventListener('pointercancel', endDrag);
+    toggle.addEventListener('lostpointercapture', endDrag);
+    const resizeChat = () => {
+        if (moved) {
+            const rect = toggle.getBoundingClientRect();
+            placeToggle(rect.left, rect.top);
+        }
+        placePanel();
+    };
+    window.addEventListener('resize', resizeChat);
+    window.visualViewport?.addEventListener('resize', resizeChat);
+    window.visualViewport?.addEventListener('scroll', resizeChat);
 
     const escapeHtml = (value) => String(value).replace(/[&<>'"]/g, (character) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;',
@@ -55,10 +126,12 @@ if (chatWidget) {
     };
 
     toggle?.addEventListener('click', () => {
+        if (suppressClick) { suppressClick = false; return; }
         const isOpen = !panel.hidden;
         panel.hidden = isOpen;
         toggle.setAttribute('aria-expanded', String(!isOpen));
         if (!isOpen && chatWidget.dataset.chatAuthenticated === 'true') showAuthenticatedChat();
+        placePanel();
     });
     close?.addEventListener('click', () => {
         panel.hidden = true;

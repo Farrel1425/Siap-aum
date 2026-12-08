@@ -7,10 +7,10 @@
 
 .sa-chat {
     position: fixed !important;
-    right: clamp(1rem, 3vw, 2rem) !important;
-    bottom: clamp(1rem, 3vw, 2rem) !important;
-    left: auto !important;
-    top: auto !important;
+    right: var(--chat-right, clamp(1rem, 3vw, 2rem)) !important;
+    bottom: var(--chat-bottom, clamp(1rem, 3vw, 2rem)) !important;
+    left: var(--chat-left, auto) !important;
+    top: var(--chat-top, auto) !important;
     z-index: 2000 !important;
     font-family: inherit;
 }
@@ -33,8 +33,13 @@
     padding: .78rem 1.15rem;
     font-size: .9rem;
     font-weight: 700;
-    cursor: pointer;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
 }
+
+.sa-chat.is-dragging .sa-chat__toggle { cursor: grabbing; transform: none; }
+.sa-chat [hidden] { display: none !important; }
 
 .sa-chat__toggle:hover,
 .sa-chat__google:hover,
@@ -47,9 +52,9 @@
 .sa-chat__toggle-icon { font-size: 1.1rem; }
 
 .sa-chat__panel {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + .75rem);
+    position: fixed;
+    right: 1rem;
+    bottom: 5rem;
     display: flex;
     flex-direction: column;
     width: min(360px, calc(100vw - 2rem));
@@ -58,6 +63,7 @@
     border-radius: 1.1rem;
     background: rgba(255, 255, 255, .98);
     box-shadow: 0 20px 60px rgba(39, 31, 28, .2);
+    max-height: var(--chat-panel-height, calc(100dvh - 7rem));
 }
 
 .sa-chat__header {
@@ -73,7 +79,8 @@
 .sa-chat__header small { display: block; }
 .sa-chat__header small { margin-top: .2rem; opacity: .78; font-size: .75rem; }
 .sa-chat__close { border: 0; background: transparent; color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
-.sa-chat__body { min-height: 180px; max-height: 320px; overflow-y: auto; padding: 1rem; }
+.sa-chat__body { min-height: 0; max-height: 320px; overflow-y: auto; padding: 1rem; }
+.sa-chat__header, .sa-chat__form { flex-shrink: 0; }
 .sa-chat__intro { text-align: center; padding: 1.25rem .5rem; color: #5e5a59; font-size: .9rem; }
 .sa-chat__google { display: inline-flex; align-items: center; gap: .5rem; margin-top: .8rem; padding: .7rem 1rem; text-decoration: none; font-weight: 700; }
 .sa-chat__google span { display: grid; width: 1.35rem; height: 1.35rem; place-items: center; border-radius: 50%; background: #fff; color: #4285f4; font-weight: 800; }
@@ -87,9 +94,9 @@
 .sa-chat__form button { width: 2.4rem; height: 2.4rem; cursor: pointer; }
 
 @media (max-width: 575.98px) {
-    .sa-chat { right: .75rem; bottom: .75rem; }
+    .sa-chat { --chat-bottom: calc(90px + env(safe-area-inset-bottom)); }
     .sa-chat__toggle { padding: .7rem .9rem; font-size: .82rem; }
-    .sa-chat__panel { right: -.25rem; width: min(350px, calc(100vw - 1.5rem)); }
+    .sa-chat__panel { right: .75rem; width: min(350px, calc(100vw - 1.5rem)); }
 }
 
 /* Satu sistem tipografi untuk seluruh landing page. */
