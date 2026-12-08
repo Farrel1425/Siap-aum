@@ -34,7 +34,7 @@
                 <span>Pemerintah Kabupaten Tabanan</span>
             </div>
             <span class="sa-hero__eyebrow"><i></i>Layanan Perizinan Online</span>
-            <h1>Sistem Informasi Administrasi<br>Perizinan Andal, Unggul, <span class="sa-title-accent" aria-hidden="true"><i></i><i></i></span><br>Nyaman, dan Gesit</h1>
+            <h1>Sistem Informasi Administrasi<br>Perizinan Andal, Unggul, <span class="sa-title-accent" aria-hidden="true"><i></i><i></i></span><br>dan Madani</h1>
             <p>SIAP AUM adalah portal pelayanan perizinan online berbasis website yang dikembangkan oleh Pemerintah Kabupaten Tabanan yang bertujuan untuk memenuhi kebutuhan masyarakat dalam pengajuan izin yang transparan, inovatif, efektif, dan efisien. Sistem perizinan online ini diperuntukkan bagi pemohon yang ingin mengajukan permohonan perizinan secara online. Masyarakat dapat mengajukan permohonan izin secara mandiri kapan pun dan di mana pun tanpa harus datang langsung ke kantor DPMPTSP Kabupaten Tabanan.</p>
             <div class="sa-hero__actions">
                 @auth
