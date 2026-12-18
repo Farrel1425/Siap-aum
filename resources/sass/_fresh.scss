@@ -539,7 +539,7 @@ body:has(.sa-login-page) { @include fx-canvas; font-family: var(--fx-font); }
 
 /* Inner public pages */
 .sa-public-page { font-family: var(--fx-font); padding-top: 130px; }
-.sa-public-hero { border-radius: 40px; color: #fff; background: linear-gradient(150deg, rgba(226, 64, 44, .92), rgba(125, 23, 15, .94)), url('/assets/images/siap-aum/figma-raw-2.webp') center/cover; box-shadow: var(--fx-shadow-lg); }
+.sa-public-hero { border-radius: 40px; color: #fff; background: linear-gradient(150deg, rgba(226, 64, 44, .92), rgba(125, 23, 15, .94)), url('../../public/assets/images/siap-aum/figma-raw-2.webp') center/cover; box-shadow: var(--fx-shadow-lg); }
 .sa-public-hero h1 { color: #fff; font-family: var(--fx-display); font-weight: 700; letter-spacing: -.045em; }
 .sa-public-hero p { color: rgba(255, 255, 255, .85); }
 .sa-public-hero .sa-eyebrow { color: #fff; background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }

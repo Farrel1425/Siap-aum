@@ -13,6 +13,14 @@ import path, {
 const __dirname = dirname(__filename);
 
 export default defineConfig({
+    css: {
+        preprocessorOptions: {
+            scss: {
+                // Keep application warnings visible; silence dependency deprecations.
+                quietDeps: true,
+            },
+        },
+    },
     server: {
         // Vite tetap menerima koneksi dari container Docker, sementara browser
         // lokal mengambil asset melalui alamat yang dapat diaksesnya.
