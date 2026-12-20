@@ -27,10 +27,14 @@ export default defineConfig({
         host: '0.0.0.0',
         port: 5173,
         strictPort: true,
+        cors: {
+            origin: ['http://localhost:8080', 'http://127.0.0.1:8080'],
+        },
         // Docker Desktop bind mounts on Windows can miss filesystem events.
         watch: {
             usePolling: true,
             interval: 500,
+            ignored: ['**/vendor/**', '**/storage/**', '**/Backup/**', '**/backups/**'],
         },
         origin: 'http://localhost:5173',
         hmr: {
