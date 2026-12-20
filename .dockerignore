@@ -4,6 +4,15 @@
 .vscode
 .codex-tmp-render
 .env
+.env.*
+Backup
+backups
+*.sql
+*.sql.gz
+*.tar.gz
+storage/app
+storage/*.key
+bootstrap/cache/*.php
 node_modules
 vendor
 public/build
