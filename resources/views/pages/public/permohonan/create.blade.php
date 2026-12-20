@@ -17,6 +17,17 @@
         <section class="section">
             <div class="card">
                 <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <label for="kategori-izin-filter" class="form-label">Kategori Izin</label>
+                            <select id="kategori-izin-filter" class="form-select">
+                                <option value="">Semua kategori</option>
+                                @foreach ($kategori_izins as $kategori)
+                                    <option value="{{ $kategori->id }}">{{ $kategori->nama }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
                     {{-- table jenis Ijin --}}
                     <div class="table-responsive">
                         <table class="table table-sm"
@@ -61,8 +72,12 @@
             ajax: {
                 url: '{{ route('public.permohonan.jenis-izin-table') }}',
                 data: function(d) {
-                    d.search = $('#dt-search-0').val();
+                    d.kategori_izin_id = $('#kategori-izin-filter').val();
                 }
+            },
+            language: {
+                emptyTable: 'Belum ada jenis izin tersedia.',
+                zeroRecords: 'Tidak ada jenis izin yang sesuai dengan kategori atau pencarian.',
             },
             columns: [{
                     data: null,
@@ -94,6 +109,10 @@
                     }
                 }
             ]
+        });
+
+        $('#kategori-izin-filter').on('change', function() {
+            jenisIzinTable.ajax.reload(null, true);
         });
 
         document.getElementById('syarat-izin-modal').addEventListener('show.bs.modal', function(event) {

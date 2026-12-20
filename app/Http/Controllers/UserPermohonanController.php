@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\JenisVerifikatorEnum;
 use App\Models\JenisIzin;
+use App\Models\KategoriIzin;
 use App\Models\Permohonan;
 use App\Notifications\PajakReklameIsPaidNotication;
 use Illuminate\Http\Request;
@@ -19,7 +20,9 @@ class UserPermohonanController extends Controller
 {
     public function create(Request $request, JenisIzin $jenis_izin)
     {
-        return view('pages.public.permohonan.create');
+        $kategori_izins = KategoriIzin::orderBy('nama')->get(['id', 'nama']);
+
+        return view('pages.public.permohonan.create', compact('kategori_izins'));
     }
 
     public function createPermohonan(Request $request, JenisIzin $jenis_izin)
@@ -571,10 +574,14 @@ class UserPermohonanController extends Controller
     public function jenisIzinTable(Request $request)
     {
         if ($request->ajax()) {
+            $request->validate([
+                'kategori_izin_id' => 'nullable|integer|exists:kategori_izins,id',
+            ]);
             $start = $request->input('start');
             $length = $request->input('length');
             $draw = $request->input('draw');
             $search = $request->input('search');
+            $search = is_array($search) ? ($search['value'] ?? '') : $search;
 
             // Query
             $query = JenisIzin::query();
@@ -582,13 +589,16 @@ class UserPermohonanController extends Controller
             // Total records
             $totalRecords = $query->count();
 
-            // Filter records
+            // Apply category and text search together before counting/pagination.
+            if ($request->filled('kategori_izin_id')) {
+                $query->where('kategori_izin_id', $request->integer('kategori_izin_id'));
+            }
+
             if ($search) {
                 $query = $query->where('nama', 'like', '%' . $search . '%');
-                $totalFiltered = $query->count();
-            } else {
-                $totalFiltered = $totalRecords;
             }
+            $totalFiltered = $query->count();
+            $query->orderBy('nama')->orderBy('id');
 
             // Offset and limit
             if ($start != 0 || $length != -1) {
