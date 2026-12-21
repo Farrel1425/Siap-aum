@@ -14,6 +14,7 @@
     'show_ttd_status' => false,
     'is_ttd' => false,
     'upload_revisi' => false,
+    'accept' => '.pdf,.docx',
 ])
 
 <div class="form-group row mb-0 align-items-center {{ $class }}"
@@ -54,7 +55,7 @@
             @if (!$is_readonly)
                 <div class="col-12 col-md-{{ $downloadUrl && $uploadUrl ? 6 : ($downloadUrl || $uploadUrl ? 9 : 12) }}">
                     <div class="upload-file-picker">
-                    <input accept=".pdf,.docx"
+                    <input accept="{{ $accept }}"
                            aria-describedby="uploaded-file-name-{{ $name }}"
                            class="form-control text-xsm upload-berkas"
                            id="{{ $name }}"
