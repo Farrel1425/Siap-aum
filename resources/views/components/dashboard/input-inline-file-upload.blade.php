@@ -5,6 +5,7 @@
     'class_input' => '',
     'uploadUrl' => '',
     'downloadUrl' => '',
+    'fileName' => '',
     'container_id' => rand(),
     'required' => false,
     'is_show_badge' => true,
@@ -52,12 +53,18 @@
         <div class="row gap-2 gap-md-0">
             @if (!$is_readonly)
                 <div class="col-12 col-md-{{ $downloadUrl && $uploadUrl ? 6 : ($downloadUrl || $uploadUrl ? 9 : 12) }}">
+                    <div class="upload-file-picker">
                     <input accept=".pdf,.docx"
-                           aria-describedby="basic-addon1"
+                           aria-describedby="uploaded-file-name-{{ $name }}"
                            class="form-control text-xsm upload-berkas"
                            id="{{ $name }}"
                            name="{{ $name }}"
                            type="file" />
+                        <span class="upload-file-picker__name" id="uploaded-file-name-{{ $name }}"
+                              data-uploaded-name="{{ $downloadUrl ? $fileName : '' }}" aria-live="polite">
+                            <span class="text-truncate">{{ $downloadUrl && $fileName ? $fileName : 'Belum ada file dipilih' }}</span>
+                        </span>
+                    </div>
                 </div>
 
                 @if ($uploadUrl)
@@ -94,3 +101,21 @@
         <span class="badge bg-warning w-100 d-block mt-2 fw-normal text-xsm text-wrap">Revisi terakhir: {{ $revisi }}</span>
     @endif
 </div>
+
+@once
+    @push('scripts')
+        <script>
+            document.addEventListener('change', function(event) {
+                if (!event.target.matches('.upload-file-picker input[type="file"]')) return;
+                const input = event.target;
+                const display = input.closest('.upload-file-picker').querySelector('.upload-file-picker__name');
+                // Run after file validation so a rejected selection does not replace the saved name.
+                window.setTimeout(function() {
+                    const filename = input.files?.[0]?.name || display.dataset.uploadedName || 'Belum ada file dipilih';
+                    display.querySelector('span').textContent = filename;
+                    display.title = filename;
+                }, 0);
+            });
+        </script>
+    @endpush
+@endonce

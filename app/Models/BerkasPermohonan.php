@@ -17,9 +17,15 @@ class BerkasPermohonan extends Model
         'is_required',
         'urutan',
         'filepath',
+        'original_filename',
         'is_revisi',
         'catatan',
     ];
+
+    public function getUploadedFilenameAttribute(): ?string
+    {
+        return $this->filepath ? ($this->original_filename ?: basename($this->filepath)) : null;
+    }
 
     public function permohonan()
     {

@@ -229,6 +229,7 @@
                                                               class="bg-white p-2 mx-1 mb-3 text-xsm"
                                                               class_input="text-xsm"
                                                               downloadUrl="{{ $berkas_permohonan->filepath ? Storage::url($berkas_permohonan->filepath) : '' }}"
+                                                              :fileName="$berkas_permohonan->uploaded_filename"
                                                               label="{{ $berkas_permohonan->nama }}"
                                                               name="{{ $berkas_permohonan->id }}"
                                                               revisi="{{ $berkas_permohonan->catatan }}"
@@ -239,6 +240,7 @@
                                                               class="bg-white p-2 mx-1 mb-3 text-xsm"
                                                               class_input="text-xsm"
                                                               downloadUrl="{{ $berkas_permohonan->filepath ? Storage::url($berkas_permohonan->filepath) : '' }}"
+                                                              :fileName="$berkas_permohonan->uploaded_filename"
                                                               label="{{ $berkas_permohonan->nama }}"
                                                               name="{{ $berkas_permohonan->id }}"
                                                               uploadUrl="{{ route('public.permohonan.store-berkas', $permohonan->id) }}" />

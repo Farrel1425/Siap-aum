@@ -324,7 +324,8 @@ class PermohonanController extends Controller
             $berkas = $request->file('berkas');
             $berkas_path = $berkas->store('public/berkas_permohonan');
             $berkas_permohonan->update([
-                'filepath' => $berkas_path
+                'filepath' => $berkas_path,
+                'original_filename' => $berkas->getClientOriginalName(),
             ]);
             $berkas_permohonan->validasiBerkas()->where('status', 'revisi')->delete();
             DB::commit();

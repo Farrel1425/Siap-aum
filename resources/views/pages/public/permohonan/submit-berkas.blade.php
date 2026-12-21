@@ -50,6 +50,7 @@
                                                           class="bg-white p-2 mx-1 mb-3 text-xsm"
                                                           class_input="text-xsm"
                                                           downloadUrl="{{ $berkasPermohonan->filepath ? Storage::url($berkasPermohonan->filepath) : '' }}"
+                                                          :fileName="$berkasPermohonan->uploaded_filename"
                                                           label="{{ $berkasPermohonan->nama }}"
                                                           name="{{ $berkasPermohonan->id }}"
                                                           uploadUrl="{{ route('public.permohonan.store-berkas', $permohonan->id) }}" />
