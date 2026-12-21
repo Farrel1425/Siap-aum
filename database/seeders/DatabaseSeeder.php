@@ -21,6 +21,9 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             UserSeeder::class,
             OpenApiUserSeeder::class,
+            ReklameLt10Seeder::class,
+            ReklameGe10Seeder::class,
+            ReklameInsidentilMateriSeeder::class,
         ]);
 
         // generate group layanan skm
