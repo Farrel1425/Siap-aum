@@ -17,15 +17,19 @@
         <section class="section">
             <div class="card">
                 <div class="card-body">
-                    <div class="row mb-3">
-                        <div class="col-12 col-md-6 col-lg-4">
-                            <label for="kategori-izin-filter" class="form-label">Kategori Izin</label>
-                            <select id="kategori-izin-filter" class="form-select">
+                    <div id="jenis-izin-filters" class="d-flex flex-nowrap justify-content-end align-items-center gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2" style="min-width: 0;">
+                            <label for="kategori-izin-filter" class="mb-0 text-nowrap">Kategori</label>
+                            <select id="kategori-izin-filter" class="form-select" style="width: 200px; min-width: 0;">
                                 <option value="">Semua kategori</option>
                                 @foreach ($kategori_izins as $kategori)
                                     <option value="{{ $kategori->id }}">{{ $kategori->nama }}</option>
                                 @endforeach
                             </select>
+                        </div>
+                        <div class="d-flex align-items-center gap-2" style="min-width: 0;">
+                            <label for="jenis-izin-search" class="mb-0 text-nowrap">Cari Izin</label>
+                            <input type="search" id="jenis-izin-search" class="form-control" style="width: 180px; min-width: 0;" placeholder="Cari nama izin…" aria-controls="jenis-ijin-table">
                         </div>
                     </div>
                     {{-- table jenis Ijin --}}
@@ -69,6 +73,12 @@
         const jenisIzinTable = $('#jenis-ijin-table').DataTable({
             processing: true,
             serverSide: true,
+            layout: {
+                topEnd: function() {
+                    return document.getElementById('jenis-izin-filters');
+                },
+            },
+            searchDelay: 300,
             ajax: {
                 url: '{{ route('public.permohonan.jenis-izin-table') }}',
                 data: function(d) {
@@ -113,6 +123,15 @@
 
         $('#kategori-izin-filter').on('change', function() {
             jenisIzinTable.ajax.reload(null, true);
+        });
+
+        let jenisIzinSearchTimer;
+        $('#jenis-izin-search').on('input', function() {
+            const value = this.value;
+            window.clearTimeout(jenisIzinSearchTimer);
+            jenisIzinSearchTimer = window.setTimeout(function() {
+                jenisIzinTable.search(value).draw();
+            }, 300);
         });
 
         document.getElementById('syarat-izin-modal').addEventListener('show.bs.modal', function(event) {
