@@ -52,6 +52,19 @@ class Permohonan extends Model
         return $this->belongsTo(JenisIzin::class);
     }
 
+    public function lt10Workflow()
+    {
+        return $this->hasOne(ReklameLt10Workflow::class);
+    }
+
+    public function scopeAssignedToVerifier($query, User $user)
+    {
+        return $query->where(function ($query) use ($user) {
+            $query->whereHas('alurPermohonan', fn ($alur) => $alur->where('verifikator_id', $user->id))
+                ->orWhereHas('lt10Workflow', fn ($workflow) => $workflow->assignedTo($user));
+        });
+    }
+
     public function alurPermohonan()
     {
         return $this->hasMany(AlurPermohonan::class)->orderBy('urutan');
@@ -101,6 +114,7 @@ class Permohonan extends Model
 
     public function getStatusNameAttribute()
     {
+        if ($this->lt10Workflow) return $this->lt10Workflow->stage->label();
         switch ($this->status) {
             case StatusPermohonanEnum::PENDING->value:
                 return 'Pending';
@@ -123,6 +137,7 @@ class Permohonan extends Model
 
     public function getStatusBadgeAttribute()
     {
+        if ($this->lt10Workflow) return '<span class="badge bg-info">'.e($this->lt10Workflow->stage->label()).'</span>';
         if ($this->isReklame()) {
             if ($this->reklame?->skpd_filepath && !$this->reklame?->bukti_bayar_filepath && $this->status != StatusPermohonanEnum::SELESAI->value) {
                 return '<span class="badge bg-warning">Menunggu Pembayaran</span>';
@@ -150,6 +165,7 @@ class Permohonan extends Model
 
     public function getStatusBadgeMergeUsulanBaruToVerifikasiAttribute()
     {
+        if ($this->lt10Workflow) return $this->status_badge;
         if ($this->isReklame()) {
             if ($this->reklame?->skpd_filepath && !$this->reklame?->bukti_bayar_filepath && $this->status != StatusPermohonanEnum::SELESAI->value) {
                 return '<span class="badge bg-warning">Menunggu Pembayaran</span>';

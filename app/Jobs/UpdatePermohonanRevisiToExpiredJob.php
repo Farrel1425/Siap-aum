@@ -30,7 +30,9 @@ class UpdatePermohonanRevisiToExpiredJob implements ShouldQueue
     public function handle(): void
     {
         $last3Months = now()->subMonths(3);
-        $permohonans = Permohonan::where('status', StatusPermohonanEnum::REVISI->value)->where('updated_at', '<=', $last3Months)->get();
+        $permohonans = Permohonan::where('status', StatusPermohonanEnum::REVISI->value)
+            ->whereDoesntHave('lt10Workflow')
+            ->where('updated_at', '<=', $last3Months)->get();
         DB::beginTransaction();
         try {
             $permohonans->each(function ($permohonan) use ($last3Months) {

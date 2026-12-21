@@ -51,7 +51,12 @@ class JenisIzin extends Model
 
     public function scopeReklame(Builder $query): Builder
     {
-        return $query->whereRaw('LOWER(nama) LIKE ?', [self::REKLAME_NAME_PATTERN]);
+        return $query->whereRaw('LOWER(nama) LIKE ?', [self::REKLAME_NAME_PATTERN])->whereDoesntHave('lt10Config');
+    }
+
+    public function lt10Config()
+    {
+        return $this->hasOne(ReklameLt10Config::class);
     }
 
     public function kategoriIzin()

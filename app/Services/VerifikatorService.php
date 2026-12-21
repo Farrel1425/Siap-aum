@@ -31,6 +31,9 @@ class VerifikatorService
     // fungsi untuk cek apakah sudah saatnya verifikator melakukan verifikasi
     public function isVerifikatorTurn(Permohonan $permohonan, User|Authenticatable $verifikator)
     {
+        if ($permohonan->lt10Workflow) {
+            return $permohonan->lt10Workflow->activeSlots($verifikator) !== [];
+        }
         return $this->getLastStepAlurPermohonan($permohonan)?->verifikator_id == $verifikator->id;
     }
 

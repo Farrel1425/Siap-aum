@@ -80,6 +80,13 @@ class PermohonanService
 
     public function getStepAlurPermohonan(Permohonan $permohonan, $is_include_pemohon = false): Collection
     {
+        if ($workflow = $permohonan->lt10Workflow) {
+            return collect([collect([
+                'id' => $workflow->id, 'nama' => $workflow->stage->label(), 'urutan' => 1,
+                'is_done' => in_array($workflow->stage, [\App\Enums\ReklameLt10Stage::COMPLETED, \App\Enums\ReklameLt10Stage::COMPLETED_APPROVAL, \App\Enums\ReklameLt10Stage::REJECTED], true),
+                'done_at' => $workflow->updated_at->format('d-m-Y H:i:s'),
+            ])]);
+        }
         // check if permohonan load alur permohonan relation
         if (!$permohonan->relationLoaded('alurPermohonan')) {
             $permohonan->load('alurPermohonan');
@@ -120,6 +127,7 @@ class PermohonanService
 
     public function isPermohonanCanVerified(Permohonan $permohonan): bool
     {
+        if ($permohonan->lt10Workflow) return false;
         return in_array($permohonan->status, [
             StatusPermohonanEnum::PERMOHONAN_BARU->value,
             StatusPermohonanEnum::VERIFIKASI->value,
@@ -342,6 +350,7 @@ class PermohonanService
 
     public function downloadIzinTerbit(Permohonan $permohonan, $user)
     {
+        abort_if($permohonan->lt10Workflow, 409, 'Unduh dokumen melalui halaman alur khusus reklame.');
         $permohonan->load([
             'kuesioner',
             'alurPermohonan',
