@@ -21,6 +21,7 @@ class DashboardController extends Controller
 
             $permohonan_diproses = (clone $permohonanAktif)->whereNotIn('status', [
                 StatusPermohonanEnum::SELESAI->value,
+                StatusPermohonanEnum::DITOLAK->value,
             ])->count();
 
             $permohonan_selesai = Permohonan::where('status', StatusPermohonanEnum::SELESAI->value)
@@ -49,14 +50,10 @@ class DashboardController extends Controller
             $total_permohonan = Permohonan::whereNotIn('status', [
                 StatusPermohonanEnum::PENDING->value,
                 StatusPermohonanEnum::EXPIRED->value
-            ])->whereHas('alurPermohonan', function ($q) {
-                $q->where('verifikator_id', auth()->user()->id);
-            })->count();
+            ])->assignedToVerifier(auth()->user())->count();
 
             $permohonan_selesai = Permohonan::where('status', StatusPermohonanEnum::SELESAI->value)
-                ->whereHas('alurPermohonan', function ($q) {
-                    $q->where('verifikator_id', auth()->user()->id);
-                })->count();
+                ->assignedToVerifier(auth()->user())->count();
 
             return view('pages.verifikator.dashboard.index', compact(
                 'total_permohonan',

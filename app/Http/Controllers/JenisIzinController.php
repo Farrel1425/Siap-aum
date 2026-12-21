@@ -144,6 +144,10 @@ class JenisIzinController extends Controller
             },
         ])->findOrFail($id);
 
+        if ($jenis_izin->lt10Config) {
+            return redirect()->route('reklame-lt10.config', ['jenis' => $jenis_izin->id]);
+        }
+
         $kategori_izins = KategoriIzin::with('sektorIzin')->get();
 
         $jenis_izin->formJenisIzin = $jenis_izin->formJenisIzin->map(function ($formJenisIzin) {

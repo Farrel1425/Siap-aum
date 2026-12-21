@@ -30,7 +30,7 @@
                 </li>
             @endif
             @if (auth()->user()->is_admin)
-                <li class="sidebar-item {{ request()->routeIs('admin.permohonan.*') ? 'active' : '' }}">
+                <li class="sidebar-item {{ request()->routeIs('admin.permohonan.*', 'reklame-lt10.show') ? 'active' : '' }}">
                     <a class="sidebar-link"
                        href="{{ route('admin.permohonan.index') }}">
                         <i class="isax isax-receipt"></i>
@@ -38,7 +38,7 @@
                     </a>
                 </li>
                 <li class="sidebar-title">PENGELOLAAN</li>
-                <li class="sidebar-item has-sub {{ request()->routeIs('admin.master-data.*') ? 'active' : '' }}">
+                <li class="sidebar-item has-sub {{ request()->routeIs('admin.master-data.*', 'reklame-lt10.config*') ? 'active' : '' }}">
                     <a class="sidebar-link"
                        href="#">
                         <i class="isax isax-folder-2"></i>
@@ -51,7 +51,7 @@
                                 User</a>
                         </li>
                         <li
-                            class="submenu-item {{ request()->routeIs('admin.master-data.jenis-izin.*') ? 'active' : '' }}">
+                            class="submenu-item {{ request()->routeIs('admin.master-data.jenis-izin.*', 'reklame-lt10.config*') ? 'active' : '' }}">
                             <a class="submenu-link"
                                href="{{ route('admin.master-data.jenis-izin.index') }}">
                                 Jenis Ijin</a>
@@ -139,7 +139,7 @@
             @endif
 
             @if (auth()->user()->is_verifikator)
-                <li class="sidebar-item {{ request()->routeIs('verifikator.permohonan.*') ? 'active' : '' }}">
+                <li class="sidebar-item {{ request()->routeIs('verifikator.permohonan.*', 'reklame-lt10.show') ? 'active' : '' }}">
                     <a class="sidebar-link"
                        href="{{ route('verifikator.permohonan.index') }}">
                         <i class="isax isax-receipt"></i>

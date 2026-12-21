@@ -108,6 +108,23 @@ Route::middleware(['auth'])->group(function () {
         // Dashboard
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+        Route::prefix('reklame-lt10')->name('reklame-lt10.')->controller(\App\Http\Controllers\ReklameLt10Controller::class)->group(function () {
+            Route::get('/pengaturan', 'config')->middleware('role:admin')->name('config');
+            Route::post('/pengaturan', 'saveConfig')->middleware('role:admin')->name('config.save');
+            Route::post('/pengaturan/jenis', 'createType')->middleware('role:admin')->name('config.create-type');
+            Route::get('/buat/{jenis}', 'create')->middleware('role:public')->name('create');
+            Route::post('/buat/{jenis}', 'store')->middleware('role:public')->name('store');
+            Route::post('/buat/{jenis}/data', 'saveData')->middleware('role:public')->block()->name('data.save');
+            Route::get('/buat/{jenis}/berkas/{draft}', 'upload')->middleware('role:public')->name('upload');
+            Route::post('/buat/{jenis}/berkas/{draft}', 'submitDraft')->middleware('role:public')->block()->name('upload.submit');
+            Route::post('/buat/{jenis}/berkas/{draft}/unggah', 'uploadDraftFile')->middleware('role:public')->block()->name('upload.file');
+            Route::get('/buat/{jenis}/berkas/{draft}/file/{key}', 'draftFile')->middleware('role:public')->name('upload.preview');
+            Route::get('/', 'index')->name('index');
+            Route::get('/{workflow}/file/{key}', 'file')->name('file');
+            Route::get('/{workflow}', 'show')->name('show');
+            Route::post('/{workflow}/tindakan', 'act')->name('act');
+        });
+
         Route::middleware(['role:chat_operator'])->prefix('dashboard/chat')->name('dashboard.chat.')->group(function () {
             Route::get('/', [ChatController::class, 'operatorIndex'])->name('index');
             Route::get('/{chatSession}/messages', [ChatController::class, 'operatorMessages'])->name('messages');
@@ -126,7 +143,7 @@ Route::middleware(['auth'])->group(function () {
         Route::middleware(['role:public'])->group(function () {
             Route::prefix('public')->name('public.')->group(function () {
                 // Permohonan
-                Route::prefix('permohonan')->name('permohonan.')->group(function () {
+                Route::prefix('permohonan')->name('permohonan.')->middleware(\App\Http\Middleware\IsolateReklameLt10::class)->group(function () {
                     // Table
                     Route::get('/permohonan-table', [UserPermohonanController::class, 'permohonanTable'])->name('permohonan-table');
                     Route::get('/jenis-izin-table', [UserPermohonanController::class, 'jenisIzinTable'])->name('jenis-izin-table');
@@ -184,7 +201,7 @@ Route::middleware(['auth'])->group(function () {
                 });
 
                 // Verifikasi
-                Route::prefix('verifikasi')->name('verifikasi.')->group(function () {
+                Route::prefix('verifikasi')->name('verifikasi.')->middleware(\App\Http\Middleware\IsolateReklameLt10::class)->group(function () {
                     // Table
                     Route::get('/verifikasi-table', [VerifikatorPermohonanController::class, 'verifikasiTable'])->name('table');
 
@@ -222,7 +239,7 @@ Route::middleware(['auth'])->group(function () {
         Route::middleware(['role:administrator'])->group(function () {});
         Route::prefix('admin')->name('admin.')->middleware(['role:admin'])->group(function () {
             // Permohonan
-            Route::prefix('permohonan')->name('permohonan.')->group(function () {
+            Route::prefix('permohonan')->name('permohonan.')->middleware(\App\Http\Middleware\IsolateReklameLt10::class)->group(function () {
                 // Table
                 Route::get('/table', [PermohonanController::class, 'permohonanTable'])->name('table');
 

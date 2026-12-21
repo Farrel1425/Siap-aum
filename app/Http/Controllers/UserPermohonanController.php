@@ -584,7 +584,7 @@ class UserPermohonanController extends Controller
             $search = is_array($search) ? ($search['value'] ?? '') : $search;
 
             // Query
-            $query = JenisIzin::query();
+            $query = JenisIzin::with('lt10Config');
 
             // Total records
             $totalRecords = $query->count();
@@ -613,6 +613,11 @@ class UserPermohonanController extends Controller
                         'id' => $jenis_izin->id,
                         'nama' => $jenis_izin->nama,
                         'deskripsi' => $jenis_izin->deskripsi,
+                        'is_special' => $jenis_izin->lt10Config !== null,
+                        'can_apply' => $jenis_izin->lt10Config === null || $jenis_izin->lt10Config->active,
+                        'apply_url' => $jenis_izin->lt10Config
+                            ? route('reklame-lt10.create', $jenis_izin)
+                            : route('public.permohonan.create-permohonan', $jenis_izin),
                     ];
                 });
 

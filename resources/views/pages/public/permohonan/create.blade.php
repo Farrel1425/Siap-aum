@@ -109,12 +109,13 @@
                     orderable: false,
                     searchable: false,
                     className: 'text-center',
-                    render: function(data) {
+                    render: function(data, type, row) {
+                        const action = row.can_apply
+                            ? `<a href="${row.apply_url}" class="btn btn-primary btn-sm"><i class="isax isax-element-plus"></i> Pengajuan Baru</a>`
+                            : '<span class="badge bg-secondary">Belum dibuka</span>';
                         return `
                             <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#syarat-izin-modal"><i class="isax isax-info-circle"></i> Syarat</button>
-                            <a href="{{ route('public.permohonan.create') }}/${data}" class="btn btn-primary btn-sm">
-                                <i class="isax isax-element-plus"></i> Pengajuan Baru
-                            </a>
+                            ${action}
                         `;
                     }
                 }

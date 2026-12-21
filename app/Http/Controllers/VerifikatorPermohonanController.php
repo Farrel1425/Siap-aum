@@ -576,9 +576,7 @@ class VerifikatorPermohonanController extends Controller
             $search = $request->input('search');
 
             // Query
-            $query = Permohonan::whereHas('alurPermohonan', function ($query) {
-                $query->where('verifikator_id', auth()->user()->id);
-            })
+            $query = Permohonan::with('lt10Workflow')->assignedToVerifier(auth()->user())
                 ->whereNotIn('status', [
                     StatusPermohonanEnum::PENDING->value
                 ]);
@@ -661,7 +659,7 @@ class VerifikatorPermohonanController extends Controller
             $search = $request->input('search');
 
             // Query
-            $query = Permohonan::with(['alurPermohonan'])
+            $query = Permohonan::with(['alurPermohonan', 'lt10Workflow'])
                 ->whereIn('status', [
                     StatusPermohonanEnum::PERMOHONAN_BARU->value,
                     StatusPermohonanEnum::VERIFIKASI->value,
@@ -682,8 +680,9 @@ class VerifikatorPermohonanController extends Controller
             // Filter records
             if ($search || $request->input('status') || $request->input('jenis_izin_id')) {
                 if ($search) {
-                    $query = $query->where('nomor_registrasi', 'like', '%' . $search . '%')
-                        ->orWhere('nama', 'like', '%' . $search . '%');
+                    $query->where(function ($query) use ($search) {
+                        $query->where('nomor_registrasi', 'like', '%' . $search . '%')->orWhere('nama', 'like', '%' . $search . '%');
+                    });
                 }
                 if ($request->input('jenis_izin_id')) {
                     $query = $query->where('jenis_izin_id', $request->input('jenis_izin_id'));
@@ -705,7 +704,8 @@ class VerifikatorPermohonanController extends Controller
                         'nama_pemohon' => $permohonan->nama,
                         // 'surat_permohonan_rekomendasi' => $permohonan->surat_permohonan_rekomendasi_filepath,
                         'surat_rekomendasi' => $permohonan->surat_rekomendasi_filepath,
-                        'status_berkas' => $berkasPermohonanService->isAllBerkasValidFromVerifikator($permohonan->alurPermohonan->first()),
+                        'status_berkas' => $permohonan->lt10Workflow ? false : $berkasPermohonanService->isAllBerkasValidFromVerifikator($permohonan->alurPermohonan->first()),
+                        'is_special' => $permohonan->lt10Workflow !== null,
                         'status_badge' => $permohonan->status_badge,
                         'action' => $action,
                     ];
