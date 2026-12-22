@@ -36,44 +36,41 @@ Gunakan `docker compose down -v` hanya jika ingin sekaligus menghapus seluruh da
 
 ## Docker Produksi di Belakang Reverse Proxy
 
-Alur koneksi: browser HTTPS port 443 → reverse proxy admin → HTTPS server aplikasi port 443 → Nginx container port 443 → PHP-FPM.
+Alur koneksi: browser HTTPS port 443 → reverse proxy pada host yang sama → HTTP 127.0.0.1:8080 → Nginx container port 80 → PHP-FPM.
 
 Di `.env` server produksi, gunakan satu entri untuk setiap variabel:
 
 ```dotenv
 APP_URL=https://siapaum.tabanankab.go.id
-APP_FORCE_HTTPS=true
+APP_FORCE_HTTPS=false
 SESSION_SECURE_COOKIE=true
-APP_BIND_IP=10.80.1.147
-APP_PORT=443
-TLS_CERTIFICATE_PATH=/etc/siap-aum/tls/fullchain.pem
-TLS_PRIVATE_KEY_PATH=/etc/siap-aum/tls/privkey.pem
+APP_BIND_IP=127.0.0.1
+APP_PORT=8080
 ```
 
-`compose.production.yaml` memakai port 443 sebagai bawaan. Nilai `APP_PORT` yang sudah ada di `.env` mengesampingkan bawaan tersebut. Docker lokal tetap memakai port 8080.
+`compose.production.yaml` memakai pemetaan `127.0.0.1:8080:80` sebagai bawaan. Nilai di `.env` mengesampingkan bawaan tersebut. Sertifikat HTTPS dikelola oleh reverse proxy host; container tidak membutuhkan sertifikat.
 
-Sediakan sertifikat dengan rantai lengkap untuk `siapaum.tabanankab.go.id` dan private key yang cocok pada dua path di atas. Minta sertifikat dari admin pengelola domain/PKI. Simpan keduanya di luar repository; key hanya boleh dibaca oleh administrator dan Nginx. Compose memasangnya hanya-baca.
+Alamat loopback ini cocok jika reverse proxy berjalan langsung di host yang sama. Jika proxy berada di server lain, gunakan IP privat server aplikasi. Jika proxy berada di container lain, gunakan jaringan Docker yang sesuai; `127.0.0.1` di dalam container menunjuk container itu sendiri.
 
-Sebelum mengganti port, periksa bahwa port 443 pada IP privat belum dipakai:
+Periksa pemakaian port 8080. Jika sudah dipakai container SIAP AUM yang lama, container tersebut akan diperbarui oleh Compose:
 
 ```bash
-sudo ss -tlnp | grep ':443 '
+sudo ss -tlnp | grep ':8080 '
 ```
 
-Setelah perubahan kode tersedia, sertifikat dipasang, dan `.env` disimpan, build dan terapkan Nginx HTTPS:
+Setelah perubahan kode tersedia dan `.env` disimpan, build image sebelum memperbarui container:
 
 ```bash
 cd /var/www/siap-aum
-sudo docker compose -f compose.production.yaml build nginx
-sudo docker compose -f compose.production.yaml up -d --no-deps nginx
-sudo docker compose -f compose.production.yaml up -d --no-deps app
+sudo docker compose -f compose.production.yaml build app nginx
+sudo docker compose -f compose.production.yaml up -d
 sudo docker compose -f compose.production.yaml exec -u www-data app php artisan config:cache
-curl --max-time 10 --resolve siapaum.tabanankab.go.id:443:10.80.1.147 -I https://siapaum.tabanankab.go.id/
+curl --max-time 10 -I http://127.0.0.1:8080/
 ```
 
-Untuk sertifikat dari CA internal, tambahkan `--cacert /path/ca.pem` pada perintah curl. Untuk menerapkan perubahan kode aplikasi dalam image app, jalankan build/deploy aplikasi juga.
+Untuk rilis yang menambah migrasi, jalankan `sudo docker compose -f compose.production.yaml exec -u www-data app php artisan migrate --force` setelah backup database. Jangan menjalankan `migrate:fresh` pada database produksi.
 
-Pada server reverse proxy, admin perlu mengatur upstream domain ke `https://10.80.1.147:443`, serta meneruskan header `Host`, `X-Forwarded-For`, dan `X-Forwarded-Proto`. Untuk sertifikat domain, gunakan SNI `siapaum.tabanankab.go.id` dan CA yang sesuai saat memverifikasi TLS backend. Di Nginx reverse proxy, gunakan `proxy_ssl_server_name on`, `proxy_ssl_name siapaum.tabanankab.go.id`, `proxy_ssl_verify on`, dan `proxy_ssl_trusted_certificate` ke bundle CA yang dipercaya. Jangan kirim HTTP biasa ke listener HTTPS ini.
+Pada Nginx reverse proxy host, gunakan `proxy_pass http://127.0.0.1:8080;` di dalam blok HTTPS domain, serta teruskan header `Host`, `X-Forwarded-For`, dan `X-Forwarded-Proto` (bernilai `https` untuk permintaan HTTPS). Laravel harus memercayai reverse proxy agar URL dan redirect menggunakan HTTPS. Sertifikat dan port publik 443 tetap berada di reverse proxy host.
 
 Jika backend memberi respons 200 tetapi domain tetap 502, jalankan `curl` ke upstream yang sama dari server reverse proxy, lalu periksa konfigurasi upstream, rute jaringan, firewall, dan log error reverse proxy.
 
