@@ -35,9 +35,21 @@ services:
       dockerfile: Dockerfile.production
       target: web
     ports:
-      - "${APP_BIND_IP:?Set APP_BIND_IP to the server private IP}:${APP_PORT:-8080}:80"
+      - "${APP_BIND_IP:?Set APP_BIND_IP to the server private IP}:${APP_PORT:-443}:443"
     volumes:
       - storage:/var/www/html/storage:ro
+      - type: bind
+        source: ${TLS_CERTIFICATE_PATH:?Set TLS_CERTIFICATE_PATH to the certificate chain on the server}
+        target: /etc/nginx/tls/fullchain.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${TLS_PRIVATE_KEY_PATH:?Set TLS_PRIVATE_KEY_PATH to the certificate private key on the server}
+        target: /etc/nginx/tls/privkey.pem
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       - app
     restart: unless-stopped

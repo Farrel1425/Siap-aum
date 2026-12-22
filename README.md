@@ -34,6 +34,49 @@ docker compose down
 
 Gunakan `docker compose down -v` hanya jika ingin sekaligus menghapus seluruh data MySQL Docker.
 
+## Docker Produksi di Belakang Reverse Proxy
+
+Alur koneksi: browser HTTPS port 443 → reverse proxy admin → HTTPS server aplikasi port 443 → Nginx container port 443 → PHP-FPM.
+
+Di `.env` server produksi, gunakan satu entri untuk setiap variabel:
+
+```dotenv
+APP_URL=https://siapaum.tabanankab.go.id
+APP_FORCE_HTTPS=true
+SESSION_SECURE_COOKIE=true
+APP_BIND_IP=10.80.1.147
+APP_PORT=443
+TLS_CERTIFICATE_PATH=/etc/siap-aum/tls/fullchain.pem
+TLS_PRIVATE_KEY_PATH=/etc/siap-aum/tls/privkey.pem
+```
+
+`compose.production.yaml` memakai port 443 sebagai bawaan. Nilai `APP_PORT` yang sudah ada di `.env` mengesampingkan bawaan tersebut. Docker lokal tetap memakai port 8080.
+
+Sediakan sertifikat dengan rantai lengkap untuk `siapaum.tabanankab.go.id` dan private key yang cocok pada dua path di atas. Minta sertifikat dari admin pengelola domain/PKI. Simpan keduanya di luar repository; key hanya boleh dibaca oleh administrator dan Nginx. Compose memasangnya hanya-baca.
+
+Sebelum mengganti port, periksa bahwa port 443 pada IP privat belum dipakai:
+
+```bash
+sudo ss -tlnp | grep ':443 '
+```
+
+Setelah perubahan kode tersedia, sertifikat dipasang, dan `.env` disimpan, build dan terapkan Nginx HTTPS:
+
+```bash
+cd /var/www/siap-aum
+sudo docker compose -f compose.production.yaml build nginx
+sudo docker compose -f compose.production.yaml up -d --no-deps nginx
+sudo docker compose -f compose.production.yaml up -d --no-deps app
+sudo docker compose -f compose.production.yaml exec -u www-data app php artisan config:cache
+curl --max-time 10 --resolve siapaum.tabanankab.go.id:443:10.80.1.147 -I https://siapaum.tabanankab.go.id/
+```
+
+Untuk sertifikat dari CA internal, tambahkan `--cacert /path/ca.pem` pada perintah curl. Untuk menerapkan perubahan kode aplikasi dalam image app, jalankan build/deploy aplikasi juga.
+
+Pada server reverse proxy, admin perlu mengatur upstream domain ke `https://10.80.1.147:443`, serta meneruskan header `Host`, `X-Forwarded-For`, dan `X-Forwarded-Proto`. Untuk sertifikat domain, gunakan SNI `siapaum.tabanankab.go.id` dan CA yang sesuai saat memverifikasi TLS backend. Di Nginx reverse proxy, gunakan `proxy_ssl_server_name on`, `proxy_ssl_name siapaum.tabanankab.go.id`, `proxy_ssl_verify on`, dan `proxy_ssl_trusted_certificate` ke bundle CA yang dipercaya. Jangan kirim HTTP biasa ke listener HTTPS ini.
+
+Jika backend memberi respons 200 tetapi domain tetap 502, jalankan `curl` ke upstream yang sama dari server reverse proxy, lalu periksa konfigurasi upstream, rute jaringan, firewall, dan log error reverse proxy.
+
 ## Sebelum Sinkronisasi, Jalankan Query Berikut
 
 ```sql
