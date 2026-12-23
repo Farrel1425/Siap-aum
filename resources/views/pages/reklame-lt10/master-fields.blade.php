@@ -21,16 +21,27 @@
         @endif
     </tbody></table></div>
 @elseif ($section === 'officers')
-    <div class="table-responsive"><table class="table bg-white align-middle"><tbody>
-        @foreach ($definition::slots($reklameConfig->code) as $slot => $label)<tr>
-            <td class="text-xsm fw-bold"><label for="petugas-{{ $slot }}">{{ $label }}</label></td>
-            <td><select id="petugas-{{ $slot }}" name="assignments[{{ $slot }}]" class="form-select text-xsm" required><option value="">Pilih Verifikator</option>
-                @foreach ($reklameUsers as $user)<option value="{{ $user->id }}" @selected((int) old('assignments.'.$slot, $reklameConfig->assignments[$slot] ?? 0) === $user->id)>{{ $user->name }} — {{ $user->email }}</option>@endforeach
-            </select></td>
-            <td class="text-xsm">{{ in_array($slot, ['pupr','bakeuda','bakesbangpol','dishub']) && $reklameConfig->code !== $definition::MATERIAL ? 'Tim Teknis · Bersamaan' : 'Sesuai Tahap' }}</td>
-        </tr>@endforeach
-    </tbody></table></div>
-    <p class="text-xsm">JF dan penandatangan memakai akun berbeda. Empat tim teknis dapat memeriksa bersamaan sesuai tahapnya.</p>
+    @php
+        $slotLabels = $definition::slots($reklameConfig->code);
+        $names = $reklameUsers->pluck('name', 'id');
+        $initialRows = [];
+        if (old('alur_editor')) {
+            $initialRows = array_values(old('alur_verifikator', []));
+        } else {
+            foreach ($slotLabels as $slot => $label) {
+                $id = old('assignments.'.$slot, $reklameConfig->assignments[$slot] ?? null);
+                if ($id) $initialRows[] = ['id' => $id, 'nama' => $names[$id] ?? 'Petugas', 'jenis_verifikator' => $slot];
+            }
+        }
+        $jenisOptions = collect($slotLabels)->map(fn ($label, $slot) => match (true) {
+            $slot === 'fo' => 'Verifikator FO', $slot === 'bo' => 'Verifikator BO',
+            in_array($slot, ['pupr','bakeuda','bakesbangpol','dishub']) => 'Verifikator OPD — '.$label,
+            str_starts_with($slot, 'jf_') => 'Verifikator '.$label,
+            default => $label,
+        })->all();
+    @endphp
+    <x-dashboard.input-syarat-alur-verifikator :jenisOptions="$jenisOptions" :initialRows="$initialRows" :allowSharedAccounts="true" />
+    <p class="text-xsm">Urutan proses mengikuti jenis tugas. Empat OPD memeriksa bersamaan pada tahap teknis. JF dan penandatangan memakai akun berbeda.</p>
 @elseif ($section === 'documents')
     <div class="table-responsive"><table class="table bg-white align-middle"><tbody>
         @forelse ($definition::paymentFiles($reklameConfig->code) as $label)<tr><td class="text-xsm fw-bold">Kelengkapan</td><td>{{ $label }}</td><td>Setelah RPR disetujui</td></tr>

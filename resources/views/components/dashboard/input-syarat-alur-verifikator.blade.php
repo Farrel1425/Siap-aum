@@ -1,3 +1,9 @@
+@props([
+    'jenisOptions' => ['0' => 'Verifikator FO', '1' => 'Verifikator OPD', '2' => 'Verifikator BO', '4' => 'Verifikator JF', '3' => 'Penandatangan'],
+    'initialRows' => null,
+    'allowSharedAccounts' => false,
+])
+@if ($initialRows !== null)<input type="hidden" name="alur_editor" value="1">@endif
 <div class="form-group mt-4">
     <div class="row align-items-center">
         <div class="col-9">
@@ -50,6 +56,8 @@
 
 @push('scripts')
     <script>
+        let alurVerifikatorCounter = 0;
+        const alurJenisOptions = @json($jenisOptions);
         $(document).ready(function() {
             $('#alur-verifikator-table').DataTable({
                 lengthChange: false,
@@ -93,15 +101,24 @@
                         return {
                             search: params.term,
                             page: params.page || 1,
-                            except: $('#alur-verifikator-table tbody tr').find('input[name*="[id]"]')
+                            except: @if ($allowSharedAccounts) [] @else $('#alur-verifikator-table tbody tr').find('input[name*="[id]"]')
                                 .map(function() {
                                     return $(this).val();
-                                }).get()
+                                }).get() @endif
                         }
                     }
                 },
             });
         });
+
+        @if ($initialRows !== null)
+        $(document).ready(function() {
+            const initialAlurRows = @json($initialRows);
+            initialAlurRows.forEach(function(row) {
+                tambahAlurVerifikator(row.nama, row.id, row.jenis_verifikator);
+            });
+        });
+        @endif
 
         function tambahAlurVerifikator(nama_verifikator, id_verifikator, jenis_verifikator) {
             if (nama_verifikator == null || id_verifikator == null || nama_verifikator == '' || id_verifikator == '') {
@@ -112,10 +129,7 @@
                 });
                 return;
             } else {
-                // get last counter
-                var lastCounter = $('#alur-verifikator-table tbody tr:last-child .counter').text();
-                // increment counter
-                var newCounter = parseInt(lastCounter ? lastCounter : 0) + 1;
+                var newCounter = ++alurVerifikatorCounter;
                 var table = $('#alur-verifikator-table').DataTable();
                 var row = table.row.add([
                     '<p class="d-none counter">' + newCounter +
@@ -130,13 +144,13 @@
                     '" name="alur_verifikator[' + newCounter +
                     '][id]" type="hidden"><input class="form-control" id="nama_' +
                     newCounter +
-                    '" readonly type="text" value="' + nama_verifikator + '"></div></div>',
+                    '" readonly type="text"></div></div>',
                     '<div class="form-group mb-0 row align-items-center gap-2"><div class="col-auto"><label class="col-form-label fw-bold text-sm" for="jenis_verifikator_' +
                     newCounter +
                     '">Jenis Verifikator</label></div><div class="col-8"><select class="form-select" id="jenis_verifikator_' +
                     newCounter +
                     '" name="alur_verifikator[' + newCounter +
-                    '][jenis_verifikator]" required><option></option><option value="0">Verifikator FO</option><option value="1">Verifikator OPD</option><option value="2">Verifikator BO</option><option value="4">Verifikator JF</option><option value="3">Penandatangan</option></select></div></div>',
+                    '][jenis_verifikator]" required><option></option></select></div></div>',
                     '<i class="isax isax-trash fs-4 delete-data"></i>'
                 ]).draw(false).node();
                 $(row).addClass('bg-white');
@@ -147,8 +161,12 @@
 
                 // set value
                 $('#nama_verifikator_' + newCounter).val(nama_verifikator);
+                $('#nama_' + newCounter).val(nama_verifikator);
                 // $('#nama_' + newCounter).text(nama_verifikator);
                 $('#id_verifikator_' + newCounter).val(id_verifikator);
+                Object.entries(alurJenisOptions).forEach(function([value, label]) {
+                    $('#jenis_verifikator_' + newCounter).append(new Option(label, value));
+                });
                 $('#jenis_verifikator_' + newCounter).select2({
                     placeholder: 'Pilih Jenis Verifikator',
                     theme: 'bootstrap-5',
@@ -164,7 +182,8 @@
         function add() {
             var nama_verifikator = $('#verifikator_data option:selected').text();
             var id_verifikator = $('#verifikator_data').val();
-            var jenis_verifikator = $('#verifikator_data').select2('data')[0].jenis_verifikator;
+            var selectedUser = $('#verifikator_data').select2('data')[0];
+            var jenis_verifikator = @if ($initialRows !== null) null @else selectedUser?.jenis_verifikator @endif;
             tambahAlurVerifikator(nama_verifikator, id_verifikator, jenis_verifikator);
         }
     </script>

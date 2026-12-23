@@ -66,6 +66,18 @@ class ReklameLt10Controller extends Controller
             'nama' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('jenis_izins', 'nama')->ignore($request->input('jenis_izin_id'))],
             'deskripsi' => 'sometimes|required|string|max:20000'];
         $code = ReklameLt10Config::where('jenis_izin_id', $request->input('jenis_izin_id'))->value('code') ?? Definition::LT10;
+        if ($request->has('alur_editor') || $request->has('alur_verifikator')) {
+            $rows = $request->validate([
+                'alur_verifikator' => 'required|array|max:30',
+                'alur_verifikator.*.id' => ['required', 'integer', Rule::exists('users', 'id')->whereIn('role_id', DB::table('roles')->where('nama', 'Verifikator')->pluck('id'))],
+                'alur_verifikator.*.jenis_verifikator' => ['required', 'distinct', Rule::in(array_keys(Definition::slots($code)))],
+            ])['alur_verifikator'];
+            $assignments = [];
+            foreach ($rows as $row) {
+                $assignments[$row['jenis_verifikator']] = (int) $row['id'];
+            }
+            $request->merge(['assignments' => $assignments]);
+        }
         foreach (Definition::slots($code) as $slot => $label) {
             $rules['assignments.'.$slot] = ['required', 'integer', Rule::exists('users', 'id')->whereIn('role_id', DB::table('roles')->where('nama', 'Verifikator')->pluck('id'))];
         }

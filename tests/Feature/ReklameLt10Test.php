@@ -329,10 +329,16 @@ class ReklameLt10Test extends TestCase
                 ->assertOk()->assertViewIs('pages.admin.master-data.jenis-izin.show')
                 ->assertSee('Masukkan deskripsi syarat ijin')->assertSee('Syarat Form Detail Pemohon')
                 ->assertSee('Syarat Upload Berkas Pemohon')->assertSee('Alur Verifikator')
+                ->assertSee('+ Tambah Verifikator')->assertSee('id="alur-verifikator-table"', false)
+                ->assertSee('name="alur_editor"', false)
                 ->assertDontSee('Buat Jenis Izin Khusus Baru');
+            $rows = [];
+            foreach ($config->assignments as $slot => $id) {
+                $rows[] = ['id' => $id, 'jenis_verifikator' => $slot];
+            }
             $this->put(route('admin.master-data.jenis-izin.update', $config->jenis_izin_id), [
                 'nama' => $config->jenisIzin->nama, 'deskripsi' => 'Deskripsi diperbarui',
-                'sektor_izin_id' => $sector, 'active' => 1, 'assignments' => $config->assignments,
+                'sektor_izin_id' => $sector, 'active' => 1, 'alur_editor' => 1, 'alur_verifikator' => $rows,
             ])->assertRedirect(route('admin.master-data.jenis-izin.show', $config->jenis_izin_id));
             $this->assertSame('Deskripsi diperbarui', $config->jenisIzin->fresh()->deskripsi);
         }
@@ -340,6 +346,28 @@ class ReklameLt10Test extends TestCase
         $ordinary = JenisIzin::create(['nama' => 'IZIN TOKO OBAT', 'deskripsi' => 'Izin biasa']);
         $this->get(route('admin.master-data.jenis-izin.show', $ordinary))->assertOk()->assertViewIs('pages.admin.master-data.jenis-izin.show')
             ->assertSee('+ Tambah Verifikator');
+    }
+
+    public function test_reklame_flow_editor_can_replace_an_officer_and_rejects_missing_or_duplicate_tasks(): void
+    {
+        $category = DB::table('kategori_izins')->insertGetId(['nama' => 'Test', 'created_at' => now(), 'updated_at' => now()]);
+        $sector = DB::table('sektor_izins')->insertGetId(['nama' => 'Test', 'kategori_izin_id' => $category, 'created_at' => now(), 'updated_at' => now()]);
+        $newOfficer = $this->makeUser('Verifikator');
+        $rows = [];
+        foreach ($this->staff as $slot => $user) {
+            $rows[] = ['id' => $slot === 'bo' ? $newOfficer->id : $user->id, 'jenis_verifikator' => $slot];
+        }
+        $payload = ['alur_editor' => 1, 'alur_verifikator' => $rows, 'active' => 1, 'sektor_izin_id' => $sector];
+        $url = route('admin.master-data.jenis-izin.update', $this->jenis);
+        $this->actingAs($this->admin)->putJson($url, $payload)->assertRedirect();
+        $this->assertSame($newOfficer->id, $this->jenis->lt10Config()->first()->assignments['bo']);
+        $before = $this->jenis->lt10Config()->first()->assignments;
+        $missing = $rows;
+        array_shift($missing);
+        $this->putJson($url, [...$payload, 'alur_verifikator' => $missing])->assertUnprocessable()->assertJsonValidationErrors('assignments.fo');
+        $this->putJson($url, [...$payload, 'alur_verifikator' => [...$rows, $rows[0]]])->assertUnprocessable();
+        $this->putJson($url, [...$payload, 'alur_verifikator' => []])->assertUnprocessable();
+        $this->assertSame($before, $this->jenis->lt10Config()->first()->assignments);
     }
 
     public function test_each_permit_uploads_files_individually_and_submits_saved_files(): void
