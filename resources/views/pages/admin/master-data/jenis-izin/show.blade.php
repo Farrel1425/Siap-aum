@@ -10,7 +10,7 @@
                         <a class="text-color-heading fs-4"
                            href="{{ route('admin.master-data.jenis-izin.index') }}">
                             <i class="isax-bold isax-arrow-circle-left"></i>
-                        </a> Tambah Jenis Ijin
+                        </a> Edit Jenis Ijin
                     </h3>
                 </div>
             </div>
@@ -21,7 +21,9 @@
                   method="POST">
                 @method('PUT')
                 @csrf
-                <h5 class="text-black mb-3 mt-4">Tambah Jenis Perijinan</h5>
+                @if ($reklameConfig)<input type="hidden" name="jenis_izin_id" value="{{ $jenis_izin->id }}">@endif
+                @includeWhen($reklameConfig, 'pages.reklame-lt10.messages')
+                <h5 class="text-black mb-3 mt-4">Edit Jenis Perijinan</h5>
                 <div class="card mb-3">
                     <div class="card-body p-4">
                         <x-dashboard.input-inline-text :required=True
@@ -61,6 +63,7 @@
                                    for="is_pas_foto_required"">Pemohon wajib melakukan upload pas foto 4 x 6 CM</label>
                             <input class="form-check-input pas-foto-checkbox"
                                    id="is_pas_foto_required"
+                                   @disabled($reklameConfig !== null)
                                    type="checkbox">
                         </div>
                     </div>
@@ -76,15 +79,30 @@
                 </div>
                 <hr>
                 <h5 class="text-black mt-4">Syarat Form Detail Pemohon</h5>
+                @if ($reklameConfig)
+                    @include('pages.reklame-lt10.master-fields', ['section' => 'form'])
+                @else
                 <x-dashboard.input-syarat-form />
+                @endif
                 <hr>
                 <h5 class="text-black mt-4">Syarat Upload Berkas Pemohon</h5>
+                @if ($reklameConfig)
+                    @include('pages.reklame-lt10.master-fields', ['section' => 'files'])
+                @else
                 <x-dashboard.input-syarat-berkas />
+                @endif
                 <hr>
                 <h5 class="text-black mt-4">Alur Verifikator</h5>
+                @if ($reklameConfig)
+                    @include('pages.reklame-lt10.master-fields', ['section' => 'officers'])
+                @else
                 <x-dashboard.input-syarat-alur-verifikator />
+                @endif
                 <hr>
                 <h5 class="text-black mt-4">Kelengkapan Laporan</h5>
+                @if ($reklameConfig)
+                    @include('pages.reklame-lt10.master-fields', ['section' => 'documents'])
+                @else
                 <div class="bg-warning w-100 d-block p-2 text-center text-white text-xsm rounded">
                     <span class="isax isax-warning-2 me-2"></span>Kelengkapan ijin adalah isian pendukung pada surat ijin
                     yang
@@ -92,8 +110,13 @@
                     pihak pemohon. Yang akan dilengkapi oleh petugas <span class="fw-bold">Verifikator + Kelengkapan</span>
                 </div>
                 <x-dashboard.input-syarat-kelengkapan />
+                @endif
                 <hr>
                 <h5 class="text-black mt-4">Template Laporan</h5>
+                @if ($reklameConfig)
+                    <div class="card card-body">Draft surat resmi diunggah oleh JF pada tahap penerbitan, kemudian ditandatangani oleh petugas yang ditetapkan.</div>
+                    <div class="card card-body"><x-dashboard.input-inline-select label="Status Alur Izin Ini" name="active" :options="['0' => 'Nonaktif', '1' => 'Aktif']" :value="(string) (int) old('active', $reklameConfig->active)" required /></div>
+                @else
                 <div class="form-group mb-3">
                     <div class="row">
                         <div class="col-9">
@@ -109,6 +132,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
                 <button class="btn btn-primary w-100 d-block fw-bold"
                         type="submit">Simpan Jenis Ijin</button>
             </form>
@@ -119,7 +143,7 @@
 @push('scripts')
     <script>
         $(document).ready(function() {
-
+            @if (!$reklameConfig)
             @if ($old_values = old('syarat_berkas', $jenis_izin->berkasJenisIzin))
                 @foreach ($old_values as $key => $value)
                     tambahDataBerkas('{{ $value['nama'] }}', '{{ $value['is_required'] }}');
@@ -145,6 +169,7 @@
                     tambahDataKelengkapan('{{ $value['nama'] }}', '{{ $value['kode_isian'] }}',
                         '{{ $value['tipe_form'] }}');
                 @endforeach
+            @endif
             @endif
         });
 

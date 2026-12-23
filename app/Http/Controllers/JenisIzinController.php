@@ -144,8 +144,10 @@ class JenisIzinController extends Controller
             },
         ])->findOrFail($id);
 
-        if ($jenis_izin->lt10Config) {
-            return redirect()->route('reklame-lt10.config', ['jenis' => $jenis_izin->id]);
+        $reklameConfig = $jenis_izin->lt10Config;
+        $reklameUsers = $reklameConfig ? User::whereHas('role', fn ($q) => $q->where('nama', 'Verifikator'))->orderBy('name')->get() : collect();
+        if ($reklameConfig && $request->old('jenis_izin_id') && (int) $request->old('jenis_izin_id') !== $jenis_izin->id) {
+            $request->session()->forget('_old_input');
         }
 
         $kategori_izins = KategoriIzin::with('sektorIzin')->get();
@@ -186,11 +188,15 @@ class JenisIzinController extends Controller
             ]);
         });
 
-        return view('pages.admin.master-data.jenis-izin.show', compact('jenis_izin', 'kategori_izins'));
+        return view('pages.admin.master-data.jenis-izin.show', compact('jenis_izin', 'kategori_izins', 'reklameConfig', 'reklameUsers'));
     }
 
     public function update(Request $request, $id)
     {
+        if (JenisIzin::findOrFail($id)->lt10Config) {
+            $request->merge(['jenis_izin_id' => (int) $id]);
+            return app(ReklameLt10Controller::class)->saveConfig($request);
+        }
         $request->validate([
             'nama' => 'required|string',
             'sektor_izin_id' => 'required|exists:sektor_izins,id',

@@ -27,6 +27,10 @@ class ReklameLt10Controller extends Controller
         $selected = $configs->firstWhere('jenis_izin_id', $selectedId);
         abort_if($selectedId && ! $selected, 404);
 
+        if ($selected) {
+            return app(JenisIzinController::class)->show($request, $selected->jenis_izin_id);
+        }
+
         return view('pages.reklame-lt10.config', [
             'configs' => $configs, 'selected' => $selected,
             'users' => User::whereHas('role', fn ($q) => $q->where('nama', 'Verifikator'))->orderBy('name')->get(),
@@ -89,7 +93,7 @@ class ReklameLt10Controller extends Controller
             ]);
         });
 
-        return redirect()->route('reklame-lt10.config', ['jenis' => $validated['jenis_izin_id']])
+        return redirect()->route('admin.master-data.jenis-izin.show', $validated['jenis_izin_id'])
             ->with('success', 'Pengaturan izin ini tersimpan. Status izin lain tetap. Penugasan baru berlaku untuk pengajuan berikutnya.');
     }
 

@@ -300,7 +300,7 @@ class ReklameLt10Test extends TestCase
         $mapping = array_map(fn ($user) => $user->id, $this->staff);
         foreach ([$this->jenis->id, $second->jenis_izin_id] as $id) {
             $this->actingAs($this->admin)->postJson(route('reklame-lt10.config.save'), ['jenis_izin_id' => $id,
-                'sektor_izin_id' => $sector, 'active' => 1, 'assignments' => $mapping])->assertRedirect(route('reklame-lt10.config', ['jenis' => $id]));
+                'sektor_izin_id' => $sector, 'active' => 1, 'assignments' => $mapping])->assertRedirect(route('admin.master-data.jenis-izin.show', $id));
         }
         $this->assertTrue($this->jenis->lt10Config()->first()->active);
         $this->assertTrue($second->fresh()->active);
@@ -313,9 +313,33 @@ class ReklameLt10Test extends TestCase
         $this->get(route('reklame-lt10.config', ['jenis' => $ordinary->id]))->assertNotFound();
         $this->withSession(['_old_input' => ['jenis_izin_id' => $this->jenis->id, 'active' => '0', 'nama' => 'STALE INPUT']])
             ->get(route('reklame-lt10.config', ['jenis' => $second->jenis_izin_id]))->assertOk()
-            ->assertViewHas('selected', fn ($selected) => $selected->id === $second->id)
+            ->assertViewHas('reklameConfig', fn ($selected) => $selected->id === $second->id)
             ->assertSee('value="'.$second->jenisIzin->nama.'"', false)->assertDontSee('value="STALE INPUT"', false)
-            ->assertSee('Status Alur Reklame')->assertSee('Syarat Form Detail Pemohon');
+            ->assertViewIs('pages.admin.master-data.jenis-izin.show')->assertSee('Syarat Form Detail Pemohon');
+    }
+
+    public function test_four_special_types_use_the_standard_master_page_and_update_route(): void
+    {
+        $this->seed(\Database\Seeders\ReklameGe10Seeder::class);
+        $this->seed(\Database\Seeders\ReklameInsidentilMateriSeeder::class);
+        $category = DB::table('kategori_izins')->insertGetId(['nama' => 'Test', 'created_at' => now(), 'updated_at' => now()]);
+        $sector = DB::table('sektor_izins')->insertGetId(['nama' => 'Test', 'kategori_izin_id' => $category, 'created_at' => now(), 'updated_at' => now()]);
+        foreach (ReklameLt10Config::with('jenisIzin')->get() as $config) {
+            $this->actingAs($this->admin)->get(route('admin.master-data.jenis-izin.show', $config->jenis_izin_id))
+                ->assertOk()->assertViewIs('pages.admin.master-data.jenis-izin.show')
+                ->assertSee('Masukkan deskripsi syarat ijin')->assertSee('Syarat Form Detail Pemohon')
+                ->assertSee('Syarat Upload Berkas Pemohon')->assertSee('Alur Verifikator')
+                ->assertDontSee('Buat Jenis Izin Khusus Baru');
+            $this->put(route('admin.master-data.jenis-izin.update', $config->jenis_izin_id), [
+                'nama' => $config->jenisIzin->nama, 'deskripsi' => 'Deskripsi diperbarui',
+                'sektor_izin_id' => $sector, 'active' => 1, 'assignments' => $config->assignments,
+            ])->assertRedirect(route('admin.master-data.jenis-izin.show', $config->jenis_izin_id));
+            $this->assertSame('Deskripsi diperbarui', $config->jenisIzin->fresh()->deskripsi);
+        }
+        $this->assertSame(4, ReklameLt10Config::where('active', true)->count());
+        $ordinary = JenisIzin::create(['nama' => 'IZIN TOKO OBAT', 'deskripsi' => 'Izin biasa']);
+        $this->get(route('admin.master-data.jenis-izin.show', $ordinary))->assertOk()->assertViewIs('pages.admin.master-data.jenis-izin.show')
+            ->assertSee('+ Tambah Verifikator');
     }
 
     public function test_each_permit_uploads_files_individually_and_submits_saved_files(): void
@@ -406,9 +430,9 @@ class ReklameLt10Test extends TestCase
         ]), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertJsonPath('recordsFiltered', 1);
         $this->get(route('verifikator.verifikasi.show', $w->permohonan))->assertRedirect(route('reklame-lt10.show', $w));
         $this->actingAs($this->admin)->get(route('admin.master-data.jenis-izin.show', $this->jenis))
-            ->assertRedirect(route('reklame-lt10.config', ['jenis' => $this->jenis->id]));
+            ->assertOk()->assertViewIs('pages.admin.master-data.jenis-izin.show');
         $this->get(route('reklame-lt10.config', ['jenis' => $this->jenis->id]))->assertOk()
-            ->assertDontSee('Pengaturan Alur Reklame')->assertSee('Kembali ke Jenis Izin');
+            ->assertDontSee('Pengaturan Alur Reklame')->assertSee('Simpan Jenis Ijin');
     }
 
     public function test_dedicated_officer_seeder_is_repeatable_without_resetting_passwords(): void
