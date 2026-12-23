@@ -18,13 +18,17 @@ use Illuminate\Support\Str;
 
 class ReklameLt10Controller extends Controller
 {
-    public function config()
+    public function config(Request $request)
     {
         abort_unless(auth()->user()->is_admin, 403);
 
+        $configs = ReklameLt10Config::with('jenisIzin')->get();
+        $selectedId = $request->query('jenis', $request->old('jenis_izin_id', $configs->first()?->jenis_izin_id));
+        $selected = $configs->firstWhere('jenis_izin_id', $selectedId);
+        abort_if($selectedId && ! $selected, 404);
+
         return view('pages.reklame-lt10.config', [
-            'configs' => ReklameLt10Config::with('jenisIzin')->get(),
-            'jenisIzins' => JenisIzin::orderBy('nama')->get(),
+            'configs' => $configs, 'selected' => $selected,
             'users' => User::whereHas('role', fn ($q) => $q->where('nama', 'Verifikator'))->orderBy('name')->get(),
             'slots' => Definition::SLOTS,
             'sectors' => SektorIzin::with('kategoriIzin')->orderBy('nama')->get(),
@@ -53,8 +57,10 @@ class ReklameLt10Controller extends Controller
     public function saveConfig(Request $request)
     {
         abort_unless(auth()->user()->is_admin, 403);
-        $rules = ['jenis_izin_id' => 'required|integer|exists:jenis_izins,id', 'active' => 'required|boolean',
-            'sektor_izin_id' => 'required|integer|exists:sektor_izins,id'];
+        $rules = ['jenis_izin_id' => 'required|integer|exists:reklame_lt10_configs,jenis_izin_id', 'active' => 'required|boolean',
+            'sektor_izin_id' => 'required|integer|exists:sektor_izins,id',
+            'nama' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('jenis_izins', 'nama')->ignore($request->input('jenis_izin_id'))],
+            'deskripsi' => 'sometimes|required|string|max:20000'];
         $code = ReklameLt10Config::where('jenis_izin_id', $request->input('jenis_izin_id'))->value('code') ?? Definition::LT10;
         foreach (Definition::slots($code) as $slot => $label) {
             $rules['assignments.'.$slot] = ['required', 'integer', Rule::exists('users', 'id')->whereIn('role_id', DB::table('roles')->where('nama', 'Verifikator')->pluck('id'))];
@@ -76,13 +82,15 @@ class ReklameLt10Controller extends Controller
             // Serialize updates against creation's snapshot read.
             $jenis = JenisIzin::whereKey($validated['jenis_izin_id'])->lockForUpdate()->firstOrFail();
             $sector = SektorIzin::findOrFail($validated['sektor_izin_id']);
-            $jenis->forceFill(['sektor_izin_id' => $sector->id, 'kategori_izin_id' => $sector->kategori_izin_id])->save();
-            ReklameLt10Config::updateOrCreate(['jenis_izin_id' => $validated['jenis_izin_id']], [
+            $jenis->forceFill(['sektor_izin_id' => $sector->id, 'kategori_izin_id' => $sector->kategori_izin_id,
+                ...array_intersect_key($validated, array_flip(['nama', 'deskripsi']))])->save();
+            ReklameLt10Config::where('jenis_izin_id', $validated['jenis_izin_id'])->firstOrFail()->update([
                 'assignments' => $assignments, 'active' => (bool) $validated['active'],
             ]);
         });
 
-        return back()->with('success', 'Konfigurasi tersimpan. Berlaku hanya untuk pengajuan baru; petugas pengajuan berjalan tidak berubah.');
+        return redirect()->route('reklame-lt10.config', ['jenis' => $validated['jenis_izin_id']])
+            ->with('success', 'Pengaturan izin ini tersimpan. Status izin lain tetap. Penugasan baru berlaku untuk pengajuan berikutnya.');
     }
 
     public function index()

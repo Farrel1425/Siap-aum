@@ -290,6 +290,34 @@ class ReklameLt10Test extends TestCase
         }
     }
 
+    public function test_special_permits_can_be_enabled_together_and_do_not_convert_ordinary_permits(): void
+    {
+        $this->seed(\Database\Seeders\ReklameGe10Seeder::class);
+        $second = ReklameLt10Config::where('code', Definition::GE10)->sole();
+        $ordinary = JenisIzin::create(['nama' => 'IZIN TOKO OBAT', 'deskripsi' => 'Izin biasa']);
+        $category = DB::table('kategori_izins')->insertGetId(['nama' => 'Test', 'created_at' => now(), 'updated_at' => now()]);
+        $sector = DB::table('sektor_izins')->insertGetId(['nama' => 'Test', 'kategori_izin_id' => $category, 'created_at' => now(), 'updated_at' => now()]);
+        $mapping = array_map(fn ($user) => $user->id, $this->staff);
+        foreach ([$this->jenis->id, $second->jenis_izin_id] as $id) {
+            $this->actingAs($this->admin)->postJson(route('reklame-lt10.config.save'), ['jenis_izin_id' => $id,
+                'sektor_izin_id' => $sector, 'active' => 1, 'assignments' => $mapping])->assertRedirect(route('reklame-lt10.config', ['jenis' => $id]));
+        }
+        $this->assertTrue($this->jenis->lt10Config()->first()->active);
+        $this->assertTrue($second->fresh()->active);
+        $this->postJson(route('reklame-lt10.config.save'), ['jenis_izin_id' => $this->jenis->id,
+            'sektor_izin_id' => $sector, 'active' => 0, 'assignments' => $mapping])->assertRedirect();
+        $this->assertTrue($second->fresh()->active);
+        $this->postJson(route('reklame-lt10.config.save'), ['jenis_izin_id' => $ordinary->id,
+            'sektor_izin_id' => $sector, 'active' => 1, 'assignments' => $mapping])->assertUnprocessable()->assertJsonValidationErrors('jenis_izin_id');
+        $this->assertNull($ordinary->fresh()->lt10Config);
+        $this->get(route('reklame-lt10.config', ['jenis' => $ordinary->id]))->assertNotFound();
+        $this->withSession(['_old_input' => ['jenis_izin_id' => $this->jenis->id, 'active' => '0', 'nama' => 'STALE INPUT']])
+            ->get(route('reklame-lt10.config', ['jenis' => $second->jenis_izin_id]))->assertOk()
+            ->assertViewHas('selected', fn ($selected) => $selected->id === $second->id)
+            ->assertSee('value="'.$second->jenisIzin->nama.'"', false)->assertDontSee('value="STALE INPUT"', false)
+            ->assertSee('Status Alur Reklame')->assertSee('Syarat Form Detail Pemohon');
+    }
+
     public function test_each_permit_uploads_files_individually_and_submits_saved_files(): void
     {
         foreach (array_keys(Definition::TYPES) as $code) {
